@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidemark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<!--
+  TIDEMARK: a scroll-driven cyanotype story about a girl finding her way home.
+
+  HOW TO ADD YOUR ART
+  1. Put your scans in a folder called art/ next to this file.
+  2. In the ART block below, replace null with the file path, e.g. maze: 'art/maze.png'.
+  3. Anything left as null shows an empty "illustration" frame with its name.
+
+  Real cyanotype prints (blue paper, white shapes): INK_MODE = false.
+    Layers blend with "lighten", so the blue paper melts into the background. No cutting out.
+  Black ink on white paper: INK_MODE = true.
+    A filter flips it like a cyanotype: ink turns white, paper turns blue.
+
+  The story lives in ELEMENTS, LINES and MIX below. 1 unit = one screen-height of scrolling.
+-->
+<style>
+  @font-face { font-family:'Cravelo'; src:url(data:font/otf;base64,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AysAAwABBAkACgB0A2sAAwABBAkADAA2A99Db3B5cmlnaHQgKGMpIDIwMjMgYnkgUGFuZGVrYSBTdHVkaW8uIEFsbCByaWdodHMgcmVzZXJ2ZWQuQ3JhdmVsbyBERU1PUmVndWxhclZlcnNpb24gMS4wMDA7UFlSUztDcmF2ZWxvREVNTy1SZWd1bGFyOzIwMjM7Rkw3MjBDcmF2ZWxvIERFTU8gUmVndWxhclZlcnNpb24gMS4wMDBDcmF2ZWxvREVNTy1SZWd1bGFyQ3JhdmVsbyBpcyBhIHRyYWRlbWFyayBvZiBQYW5kZWthIFN0dWRpb1BhbmRla2EgU3R1ZGlvSmFtYWx1ZGluIEFjaG1hZCBTYWhlc3R5YSBEaGFybWFDb3B5cmlnaHQgKGMpIDIwMjMgYnkgUGFuZGVrYSBTdHVkaW8uIEFsbCByaWdodHMgcmVzZXJ2ZWQuaHR0cHM6Ly9kaGFybWFzc3R1ZGlvLmNvbS8KAEMAbwBwAHkAcgBpAGcAaAB0ACAAKABjACkAIAAyADAAMgAzACAAYgB5ACAAUABhAG4AZABlAGsAYQAgAFMAdAB1AGQAaQBvAC4AIABBAGwAbAAgAHIAaQBnAGgAdABzACAAcgBlAHMAZQByAHYAZQBkAC4AQwByAGEAdgBlAGwAbwAgAEQARQBNAE8AUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMQAuADAAMAAwADsAUABZAFIAUwA7AEMAcgBhAHYAZQBsAG8ARABFAE0ATwAtAFIAZQBnAHUAbABhAHIAOwAyADAAMgAzADsARgBMADcAMgAwAEMAcgBhAHYAZQBsAG8ARABFAE0ATwAtAFIAZQBnAHUAbABhAHIAVgBlAHIAcwBpAG8AbgAgADEALgAwADAAMABDAHIAYQB2AGUAbABvAEQARQBNAE8ALQBSAGUAZwB1AGwAYQByAEMAcgBhAHYAZQBsAG8AIABpAHMAIABhACAAdAByAGEAZABlAG0AYQByAGsAIABvAGYAIABQAGEAbgBkAGUAawBhACAAUwB0AHUAZABpAG8AUABhAG4AZABlAGsAYQAgAFMAdAB1AGQAaQBvAEoAYQBtAGEAbAB1AGQAaQBuACAAQQBjAGgAbQBhAGQAIABTAGEAaABlAHMAdAB5AGEAIABEAGgAYQByAG0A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/8QAM/+6ADT/ugA1/7oANv+cADf/xAALAB7/7AAf/+wAIP/2ACH/9gAi//YAJP/2ACf/zgAp//YAKwAKACz/9gA2//YADQAe//IAIP/2ACH/9gAi//YAI//2ACf/ugAs//YALf/2ADH/zgAy/+wAM//OADT/2AA1/+wAAwAn/7AALP/2ADb/9gAHAB7/7AAf//YAIv/2ACP/9gAk//YAJ//EACz/9gAMAB7/7AAg/+IAIf/YACL/2AAj//YAJP/OACf/xAAs/9gAMv/tADP/7AA0//YANv/YAAoAHv/2ACD/7AAk//YAJ//EACz/9gAy//YAM//2ADT/7AA1//YANv/YAAsAHv/2ACD/9gAh//YAIv/2ACT/9wAn/7AALP/2ADH/xAAy/+wAM//EADb/ugAOAB7/9gAg/+wAIf/2ACL/9gAj//YAJ//EACz/9gAu//YAMf/EADL/7AAz/84ANP/OADX/7AA2/7oAFwAI/+wAC//2AAz/7AAf/+wAIQAKACIACgAkAAoAJf/2ACb/9gAn/2AAKP/2ACn/9gAq//YAK//2AC3/7AAuAAoAMf/YADL/9gAz/84ANP/EADX/ugA2/7AAN//2AA8ADP/2ACAACgAhAAoAIgAKACQACgAl//YAJ/9qACwACwAuAAoAMf/iADL/9gAz/9gANP/OADX/xAA2/7oABwAe//YAH//2ACD/7AAh//YAIv/2ACz/7AAu//YAEAAM/+wAHv/OAB//4gAg/84AIf/YACL/2AAk/8QAJf/sACb/9gAn/2AAKP/sACn/4gAs/7oALv/iADD/9gA2//YAAgAn/3QANv/sAA8AHv/qACD/wQAh/+wAIv/NACP/5QAk/8UAJ/9CACoACgAs/8UALv/IADL/zgAz/6YANP+mADb/YAA3AAoABgAg//YAIf/2ACL/9gAk//YAJ//EACz/9gANAAn/9gAe/84AH//2ACD/2AAi/9gAJP/YACX/9gAn/3QAKP/sACz/zgAu/+IAMP/sADb/9gANAB7/zgAf/+wAIP/OACH/zgAi/9gAJP/YACX/7AAn/2oAKf/sACz/xAAu/+IAMP/sADb/9gAJAB7/7AAg/84AIf/EACL/2AAk/84AJ/+6ACz/ugAu/84AMP/2AA0AHv/EAB//7AAg/8QAIf/EACL/zgAj//YAJP/EACX/7AAn/2oAKf/sACz/ugAu/84AMP/iAAYAIf/2ACf/ugAs//YALv/2ADEACgA2/+wAAwAW/94AGf/aABr/2gACAAEABAA4AAAAAAABAAAACgAwAEoAAkRGTFQADmxhdG4AGgAEAAAAAP//AAEAAAAEAAAAAP//AAEAAQACZGxpZwAOZGxpZwAUAAAAAQAAAAAAAQAAAAEABAAEAAAAAQAIAAEAEgABAAgAAQAEADgAAgAEAAEAAQAVAAAAAAABAAAAAA==) format('opentype'); font-display:block; }
+  :root { --ink:#f1ede2; --deep:#0c1f4d; --gx:50%; --gy:38%; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:#1b3d75; }
+  body { font-family:'Cormorant Garamond', Georgia, serif; color:var(--ink); overflow:hidden; }
+  body.started { overflow-y:auto; }
+  #spacer { width:1px; }
+
+  #stage { position:fixed; inset:0; overflow:hidden; isolation:isolate;
+    background:radial-gradient(ellipse at var(--gx) var(--gy), #3c6fb6 0%, #27518f 55%, #1a3b72 100%); }
+  .layer { position:absolute; pointer-events:none; mix-blend-mode:lighten; will-change:transform, opacity; container-type:inline-size; }
+  .layer img { width:100%; height:auto; display:block; }
+
+  /* empty illustration frames */
+  .ph { width:100%; border:1.5px dashed rgba(241,237,226,.7); background:rgba(241,237,226,.05);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35em; border-radius:3px; }
+  .ph.round { border-radius:50%; }
+  .ph .t { font-style:italic; font-size:clamp(11px, 7cqw, 26px); opacity:.9; }
+  .ph .n { font:500 clamp(8px, 3.6cqw, 12px)/1 ui-monospace, Menlo, monospace; letter-spacing:.16em; text-transform:uppercase; opacity:.6; }
+  .ph.tall { flex-direction:row; }
+  .ph.tall .t { display:none; }
+  .ph.tall .n { writing-mode:vertical-rl; font-size:9px; letter-spacing:.2em; }
+
+  #exposure { position:absolute; inset:0; background:var(--deep); mix-blend-mode:multiply; opacity:0; pointer-events:none; }
+  #grain { position:absolute; inset:-50px; pointer-events:none; opacity:.3; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  #vignette { position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 50%, rgba(8,20,50,.6) 100%); }
+
+  #text { position:fixed; inset:0; pointer-events:none; }
+  .line { position:absolute; left:50%; bottom:8%; width:min(88vw, 40ch); transform:translateX(-50%);
+    text-align:center; font-style:italic; font-size:clamp(18px, 2.1vw, 28px); line-height:1.38;
+    text-shadow:0 0 14px rgba(10,25,60,.95), 0 0 4px rgba(10,25,60,.9); visibility:hidden; }
+  .line .w { display:inline-block; white-space:pre; will-change:opacity, transform, filter; }
+  .line.left  { left:6%; bottom:12%; transform:none; text-align:left; width:min(38vw, 26ch); }
+  .line.right { left:auto; right:6%; bottom:12%; transform:none; text-align:right; width:min(38vw, 26ch); }
+  .line.mid   { bottom:auto; top:46%; font-size:clamp(26px, 4vw, 52px); }
+  .line.title { bottom:auto; top:36%; font-family:'Cravelo', 'Cormorant Garamond', serif; font-style:normal; font-weight:400;
+    letter-spacing:.04em; font-size:clamp(48px, 9vw, 120px); width:auto; white-space:nowrap; line-height:1; }
+  .line.sub { bottom:auto; top:calc(36% + clamp(62px, 10.5vw, 140px)); font-size:clamp(16px, 1.8vw, 22px); letter-spacing:.08em; }
+  .line.credit { bottom:9%; font-style:normal; font-size:clamp(12px, 1.2vw, 15px); letter-spacing:.12em; width:min(90vw, 60ch); }
+
+  #depth { position:fixed; right:22px; top:15vh; height:70vh; width:1px; background:rgba(241,237,226,.22); pointer-events:none; }
+  #depth i { position:absolute; left:-3px; width:7px; height:7px; border-radius:50%; background:var(--ink); top:0; }
+  #hint { position:fixed; left:50%; bottom:5vh; transform:translateX(-50%); font-size:14px; letter-spacing:.3em;
+    text-transform:uppercase; opacity:0; pointer-events:none; }
+
+  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px;
+    background:rgba(18,40,82,.82); z-index:10; transition:opacity 1.2s; }
+  #start.gone { opacity:0; pointer-events:none; }
+  #start h1 { font-family:'Cravelo', 'Cormorant Garamond', serif; font-weight:400; letter-spacing:.04em; font-size:clamp(48px, 8vw, 108px); line-height:1; }
+  #start p { font-style:italic; font-size:19px; opacity:.85; text-align:center; max-width:30ch; }
+  #start .btns { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  #start button { font:inherit; font-size:17px; letter-spacing:.12em; color:var(--ink); background:transparent;
+    border:1px solid rgba(241,237,226,.6); padding:12px 26px; cursor:pointer; transition:background .3s; }
+  #start button:hover { background:rgba(241,237,226,.12); }
+  #start button.quiet { border-color:transparent; opacity:.65; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="cyano" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.95 0.12"/>
+        <feFuncG type="table" tableValues="0.94 0.25"/>
+        <feFuncB type="table" tableValues="0.90 0.50"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div id="layers"></div>
+  <div id="exposure"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+</div>
+<div id="text"></div>
+<div id="depth"><i></i></div>
+<div id="hint">scroll</div>
+<div id="spacer"></div>
+
+<div id="start">
+  <h1>Tidemark</h1>
+  <p>Scroll to move through the story. Best with headphones.</p>
+  <div class="btns">
+    <button id="go-sound">Begin with sound</button>
+    <button id="go-quiet" class="quiet">Without sound</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. YOUR ART. Replace null with 'art/filename.png'.
+   aspect = width / height of the empty frame shown until then.
+   ========================================================= */
+const ART = {
+  shore:        { src:null, aspect:2.2 },   // the beach where she washes up
+  girl_lying:   { src:null, aspect:2.6 },   // the girl lying down
+  girl:         { src:null, aspect:.42 },   // the girl standing
+  girl_sitting: { src:null, aspect:.8 },    // the girl sitting
+  island:       { src:null, aspect:1.8 },   // the whole island
+  shell:        { src:null, aspect:1 },     // one shell (used for the day count)
+  sun:          { src:null, aspect:1, round:true },
+  window:       { src:null, aspect:.8 },    // the kitchen window, remembered
+  storm:        { src:null, aspect:3 },
+  raft:         { src:null, aspect:2.2 },
+  sea:          { src:null, aspect:4.5 },   // wave lines
+  clouds:       { src:null, aspect:4 },
+  stars:        { src:null, aspect:3 },
+  north_star:   { src:null, aspect:1, round:true },
+  lighthouse:   { src:null, aspect:.4 },
+  home:         { src:null, aspect:1.2 },   // the house, with the window lit
+};
+const INK_MODE = false;   // true = black ink drawings, false = real cyanotype scans
+const U_END = 37;         // total length in screens
+
+/* =========================================================
+   2. THE SCENES
+   keys: [unit, {x, y (vw / vh offsets), o opacity, s scale, r rotation}]
+   amb:  idle motion that runs all the time
+         x, y = drift, r = sway (deg), s = breathe, sp = speed, spin = deg/sec, blink = flashes/sec
+   depth: how much it shifts when you move the mouse
+   ========================================================= */
+const ELEMENTS = [
+  // 1. washed up
+  { art:'shore', w:'min(100vh,110vw)', left:50, top:46, depth:.4, amb:{y:.5, sp:.12}, keys:[
+    [1.3,{o:0,y:10}], [2.4,{o:1,y:0}], [5,{o:1}], [5.8,{o:0,y:-10}] ]},
+  { art:'girl_lying', w:'min(32vh,42vw)', left:50, top:54, depth:.7, amb:{y:.3, s:.008, sp:.2}, keys:[
+    [1.8,{o:0}], [2.8,{o:1}], [3.6,{o:1}], [4.3,{o:0}] ]},
+  { art:'girl', w:'min(18vh,24vw)', left:50, top:48, depth:.7, amb:{y:.4, r:.8, sp:.22}, keys:[
+    [3.8,{o:0,y:4}], [4.6,{o:1,y:0}], [5.2,{o:1,x:0}], [7.2,{o:1,x:-14}], [7.8,{o:0}] ]},
+
+  // 2. the island
+  { art:'island', w:'min(86vh,100vw)', left:50, top:44, depth:.35, amb:{y:.6, r:.3, sp:.1}, keys:[
+    [4.8,{o:0,y:30,s:1,x:0}], [6,{o:1,y:0}], [9.4,{o:1}], [10,{o:.3}], [17.2,{o:.3}], [17.8,{o:.55}],
+    [19.4,{o:.55,s:1,x:0,y:0}], [22.4,{o:.5,s:.14,x:-28,y:-24}], [23,{o:0}] ]},
+
+  // 4. remembering home
+  { art:'girl_sitting', w:'min(24vh,32vw)', left:30, top:52, depth:.7, amb:{y:.3, s:.01, sp:.18}, keys:[
+    [9.4,{o:0}], [10.2,{o:1}], [13.2,{o:1}], [13.8,{o:0}] ]},
+  { art:'sun', w:'min(24vh,34vw)', left:74, top:20, depth:.2, amb:{s:.03, sp:.3, spin:4}, keys:[
+    [9.4,{o:0,y:6,s:.8}], [10.3,{o:1,y:0,s:1}], [11.5,{o:1}], [12.2,{o:0}] ]},
+  { art:'window', w:'min(38vh,50vw)', left:60, top:42, depth:.5, amb:{y:.6, s:.012, sp:.12}, keys:[
+    [10.8,{o:0,s:.94}], [11.8,{o:.85,s:1}], [13.2,{o:.85}], [14,{o:0,s:1.05}] ]},
+
+  // 5. the storm
+  { art:'storm', w:'150vw', left:50, top:30, depth:1.4, amb:{x:3, y:1, r:1, sp:.2}, keys:[
+    [13.6,{o:0,y:-20,x:0}], [14.6,{o:.85,y:0}], [17,{o:.85,x:-10}], [17.6,{o:0}] ]},
+
+  // 6. the raft, then out to sea
+  { art:'raft', w:'min(42vh,54vw)', left:50, top:60, depth:.8, amb:{y:1.2, r:3, sp:.32}, keys:[
+    [17.3,{o:0,y:8}], [18.2,{o:1,y:0}], [31,{o:.9}], [31.6,{o:0}] ]},
+  { art:'girl', w:'min(17vh,23vw)', left:52, top:47, depth:.8, amb:{y:1.2, r:3, sp:.32}, keys:[
+    [17.5,{o:0}], [18.3,{o:1}], [25,{o:1}], [25.4,{o:0}] ]},
+  { art:'sea', w:'115vw', left:50, top:76, depth:.7, amb:{y:1, x:1.2, sp:.25}, keys:[
+    [19.3,{o:0,y:10}], [20.2,{o:1,y:0}], [31,{o:1}], [31.6,{o:0}] ]},
+  { art:'sea', w:'150vw', left:46, top:90, depth:1.1, amb:{y:1.4, x:2, sp:.32}, keys:[
+    [19.6,{o:0,y:14}], [20.6,{o:.7,y:0}], [31,{o:.7}], [31.6,{o:0}] ]},
+  { art:'clouds', w:'140vw', left:50, top:24, depth:1.5, amb:{x:2, y:.5, sp:.06}, keys:[
+    [20.8,{o:0,x:20}], [21.8,{o:.7}], [24.6,{o:.6,x:-25}], [25.2,{o:0}] ]},
+
+  // 8. too much sun
+  { art:'sun', w:'min(28vh,40vw)', left:50, top:18, depth:.2, amb:{s:.04, sp:.35, spin:5}, keys:[
+    [22.8,{o:0,s:.5}], [23.6,{o:1,s:.8}], [25,{o:1,s:2.6,y:12}], [25.6,{o:0}] ]},
+
+  // 9. night, the star
+  { art:'girl_lying', w:'min(24vh,32vw)', left:50, top:54, depth:.8, amb:{y:1.2, r:3, sp:.32}, keys:[
+    [25.2,{o:0}], [25.8,{o:1}], [27,{o:1}], [27.6,{o:0}] ]},
+  { art:'girl_sitting', w:'min(18vh,24vw)', left:52, top:49, depth:.8, amb:{y:1.2, r:3, sp:.32}, keys:[
+    [27.3,{o:0}], [27.9,{o:1}], [31,{o:1}], [31.5,{o:0}] ]},
+  { art:'stars', w:'140vw', left:50, top:24, depth:.3, amb:{x:.8, y:.3, sp:.04}, keys:[
+    [25.2,{o:0}], [26.2,{o:.9}], [30.4,{o:.9}], [31.2,{o:0}] ]},
+  { art:'north_star', w:'min(6vh,8vw)', left:72, top:16, depth:.15, amb:{s:.14, sp:.5}, keys:[
+    [27,{o:0,s:.6}], [27.8,{o:1,s:1}], [30.6,{o:1}], [31.2,{o:0}] ]},
+  { art:'lighthouse', w:'min(14vh,18vw)', left:78, top:52, depth:.4, amb:{blink:.45, y:.3, sp:.2}, keys:[
+    [28.9,{o:0,y:4}], [29.6,{o:1,y:0,s:1,x:0}], [30.8,{o:1}], [31.4,{o:1,s:1.4,x:-6}], [31.8,{o:0}] ]},
+
+  // 11. home
+  { art:'home', w:'min(54vh,68vw)', left:56, top:44, depth:.4, amb:{y:.4, s:.006, sp:.12}, keys:[
+    [31.2,{o:0,y:10,s:.94}], [32.4,{o:1,y:0,s:1}], [35,{o:1}], [35.6,{o:.25}] ]},
+  { art:'girl', w:'min(16vh,22vw)', left:24, top:56, depth:.7, amb:{y:.3, r:.6, sp:.2}, keys:[
+    [33.2,{o:0,x:-3}], [34.1,{o:1,x:0}], [35.2,{o:1}], [35.7,{o:0}] ]},
+];
+
+// shells: one for every day. The storm takes half of them.
+for(let i=0;i<12;i++){
+  const t = 7.6 + i*.15, swept = i % 2 === 0;
+  const keys = [ [t,{o:0,y:-4,x:0,r:0}], [t+.4,{o:1,y:0}], [9.6,{o:1}], [10.2,{o:.5}] ];
+  if(swept) keys.push([15.4,{o:.5,y:0,x:0,r:0}], [16.6,{o:0,y:14,x:(Math.sin(i*7.1)*8).toFixed(1),r:120}]);
+  else keys.push([17.4,{o:.5}], [19.6,{o:1}], [20.6,{o:1}], [21.4,{o:0}]);
+  ELEMENTS.push({ art:'shell', w:'min(3.6vh,5vw)', left:17 + i*6, top:30, depth:.5,
+    amb:{y:.3, r:4, sp:.15 + i*.02}, keys });
+}
+
+/* the words. [start, end, text, position]
+   positions: (blank) bottom center, left, right, mid, title, sub, credit */
+const LINES = [
+  [0.0, 1.4, 'Tidemark', 'title'],
+  [0.3, 1.4, 'a story in cyanotype', 'sub'],
+  [1.6, 3.5, 'The sea gave me back to the world on a morning so bright and quiet that for a long time I thought I had simply woken up somewhere I was supposed to be.'],
+  [3.6, 5.4, 'There was sand under my cheek and salt drying in my hair, and when I finally sat up the water was folding itself gently against the beach as if nothing had happened at all.'],
+  [5.5, 7.4, 'I walked the whole island before the sun was high, and it took me less than an hour to learn that there was no one on it but me and the birds who had been there long before I came.'],
+  [7.5, 9.4, 'So I started counting the days the only way I could, with a white shell set in a line above the tide for every morning I woke up and was still here.'],
+  [9.5,11.4, 'The line grew longer than I wanted it to, and on the days when the sun pressed down on everything I would sit in the shade and try to remember my mother’s kitchen exactly as it was.'],
+  [11.5,13.4,'I remembered the window over the sink and the way the light came through it in the afternoon, and how she used to hum without knowing she was doing it while the kettle worked itself up to a boil.'],
+  [13.5,15.4,'Some nights I could hold onto all of it, and some nights the details slipped away from me one by one until I was afraid I would forget what home even looked like.'],
+  [15.5,17.3,'Then a storm came through and took half of my shells back into the sea, and when the morning was calm again I understood that the island was not going to wait for me to be ready.'],
+  [17.4,19.3,'I spent the next weeks pulling driftwood up from the beach and tying it together with vines and the last strips of my shirt, and I worked until my hands were sore and the raft could hold my weight.'],
+  [19.4,21.3,'On the morning I pushed off, I left the line of shells where it was, so that if anyone ever came looking they would know that somebody had been here and had decided to leave.'],
+  [21.4,23.1,'The island got smaller behind me much faster than I thought it would, and then there was only the water and the sky and the small sound of the waves against the wood.'],
+  [23.2,25.1,'For days the sun followed me everywhere, so bright that the whole world seemed to turn the same deep blue, and I stopped being able to tell where the sea ended and the sky began.'],
+  [25.2,27.1,'There was a night when I lay down on the raft and let myself think that maybe this was as far as I was going to get, and that maybe that would have to be enough.'],
+  [27.2,29.0,'But my father had once shown me how to find the one star that doesn’t move, and I found it again that night, and I turned the raft so it stayed just over my right shoulder.'],
+  [29.1,31.1,'Three nights later there was a light on the horizon that blinked and went dark and blinked again, patient and steady, as if it had been waiting all this time for me to look up and see it.'],
+  [31.2,33.2,'When I finally walked up the road from the harbor it was late in the afternoon, and the light was coming through the kitchen window exactly the way I had spent all those days trying to remember it.'],
+  [33.3,35.1,'I stood outside for a while before I went in, because I wanted to be sure that this time I wasn’t only remembering it.'],
+  [35.4,37.5,'Tidemark', 'title'],
+  [35.8,37.5,'illustrations by Zoe Sung', 'credit'],
+];
+
+/* darkening: the storm, the sun at sea, and the nights after */
+const EXPOSURE = [
+  [13.4,{o:0}], [14.4,{o:.55}], [17,{o:.55}], [17.8,{o:0}],
+  [23.1,{o:0}], [25,{o:.88}], [25.6,{o:.75}], [29,{o:.72}], [31,{o:.4}], [32.4,{o:0}] ];
+
+/* the sound mix (0 to 1 per track): wind, sea, hum (the kitchen), tone (the sun) */
+const MIX = [
+  [0,   {wind:.05, sea:.35, hum:0, tone:0}],
+  [5,   {sea:.3}],
+  [9.4, {sea:.18, wind:.08}],
+  [11.4,{hum:0}], [12,{hum:.5}], [13.2,{hum:.45}], [13.8,{hum:0, wind:.15}],
+  [14.6,{wind:.9, sea:.6}], [16.8,{wind:.85, sea:.55}], [17.6,{wind:.1, sea:.3}],
+  [19.4,{sea:.35}], [22,{sea:.45, wind:.2}],
+  [23.2,{tone:0}], [25,{tone:.12, wind:.25}], [25.4,{tone:0, sea:.2, wind:.05}],
+  [29,  {sea:.25}], [31,{sea:.3}],
+  [32.4,{sea:.12, hum:0}], [33.4,{hum:.5}], [35.2,{hum:.4}], [37,{hum:0, sea:0, wind:0}],
+];
+
+/* =========================================================
+   3. ENGINE
+   ========================================================= */
+const ease = t => t*t*(3-2*t);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+function tracks(keys){
+  const p = {};
+  keys.forEach(([u,o]) => { for(const k in o) (p[k] = p[k] || []).push([u, o[k]]); });
+  return p;
+}
+function val(list, u, def){
+  if(!list) return def;
+  if(u <= list[0][0]) return list[0][1];
+  for(let i=1;i<list.length;i++){
+    if(u <= list[i][0]){
+      const [a,va] = list[i-1], [b,vb] = list[i];
+      return va + (vb-va)*ease((u-a)/(b-a));
+    }
+  }
+  return list[list.length-1][1];
+}
+
+const layersEl = document.getElementById('layers');
+function frameHTML(name){
+  const a = ART[name];
+  const cls = ['ph'];
+  if(a.round) cls.push('round');
+  if(a.aspect < .5) cls.push('tall');
+  return `<div class="${cls.join(' ')}" style="aspect-ratio:${a.aspect}"><span class="t">illustration</span><span class="n">${name.replace('_',' ')}</span></div>`;
+}
+ELEMENTS.forEach(e => {
+  const d = document.createElement('div');
+  d.className = 'layer';
+  d.style.width = e.w; d.style.left = e.left+'%'; d.style.top = e.top+'%';
+  const a = ART[e.art];
+  if(a.src){
+    d.innerHTML = `<img src="${a.src}" alt="" style="${INK_MODE ? 'filter:url(#cyano)' : ''}">`;
+    d.querySelector('img').onerror = () => { d.innerHTML = frameHTML(e.art); };
+  } else d.innerHTML = frameHTML(e.art);
+  layersEl.appendChild(d);
+  e.node = d; e.t = tracks(e.keys);
+  e.amb = Object.assign({x:0, y:.4, r:.4, s:0, sp:.25, spin:0}, e.amb || {});
+  e.ph = Math.random()*Math.PI*2;
+  e.depth = e.depth ?? .5;
+});
+
+const textEl = document.getElementById('text');
+LINES.forEach(l => {
+  const d = document.createElement('div');
+  d.className = 'line' + (l[3] ? ' '+l[3] : '');
+  const words = l[2].split(/(\s+)/);
+  d.innerHTML = words.map(w => `<span class="w">${w}</span>`).join('');
+  textEl.appendChild(d);
+  l.node = d;
+  l.words = [...d.querySelectorAll('.w')].filter(w => w.textContent.trim());
+});
+
+const expT = tracks(EXPOSURE), mixT = tracks(MIX);
+const expEl = document.getElementById('exposure');
+const dot = document.querySelector('#depth i');
+const hint = document.getElementById('hint');
+const root = document.documentElement.style;
+document.getElementById('spacer').style.height = (U_END*100 + 100) + 'vh';
+
+/* mouse parallax */
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+window.addEventListener('pointermove', e => { tmx = e.clientX/innerWidth - .5; tmy = e.clientY/innerHeight - .5; });
+
+/* ---------- sound: generated, no audio files needed ---------- */
+let ctx = null, gains = {};
+function startAudio(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = ctx.createGain(); master.gain.value = .7; master.connect(ctx.destination);
+  const buf = ctx.createBuffer(1, ctx.sampleRate*3, ctx.sampleRate);
+  const ch = buf.getChannelData(0); for(let i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+  const noise = () => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random()*2); return s; };
+  const lfo = (freq, depth, target) => { const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq; g.gain.value = depth; o.connect(g); g.connect(target); o.start(); };
+  const out = name => { const g = ctx.createGain(); g.gain.value = 0; g.connect(master); gains[name] = g; return g; };
+
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = .8;
+  lfo(.07, 260, bp.frequency); noise().connect(bp); bp.connect(out('wind'));
+
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650;
+  const swell = ctx.createGain(); swell.gain.value = .55; lfo(.11, .45, swell.gain);
+  noise().connect(lp); lp.connect(swell); swell.connect(out('sea'));
+
+  // a soft hum, like someone humming in a kitchen
+  const h = out('hum'); const hl = ctx.createGain(); hl.gain.value = .5; lfo(.18, .35, hl.gain); hl.connect(h);
+  [220, 277.2, 329.6].forEach((f,i) => { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const g = ctx.createGain(); g.gain.value = .05/(i+1); o.connect(g); g.connect(hl); o.start(); });
+
+  const t = out('tone');
+  [1180, 1187].forEach(f => { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = .12;
+    o.connect(g); g.connect(t); o.start(); });
+}
+function mixAudio(u){
+  if(!ctx) return;
+  for(const k in gains) gains[k].gain.setTargetAtTime(val(mixT[k], u, 0), ctx.currentTime, .15);
+}
+
+function begin(withSound){
+  if(withSound){ try { startAudio(); } catch(e){} }
+  document.getElementById('start').classList.add('gone');
+  document.body.classList.add('started');
+  window.scrollTo(0,0);
+}
+document.getElementById('go-sound').onclick = () => begin(true);
+document.getElementById('go-quiet').onclick = () => begin(false);
+
+/* ---------- render loop ---------- */
+let cur = 0;
+const TAU = Math.PI*2;
+function frame(now){
+  const time = now/1000;
+  const target = Math.min(U_END, window.scrollY / window.innerHeight);
+  cur += (target - cur) * .06;                 // softer follow = more glide
+  if(Math.abs(target-cur) < .0003) cur = target;
+  const u = cur;
+  mx += (tmx-mx)*.04; my += (tmy-my)*.04;
+
+  root.setProperty('--gx', (50 + Math.sin(time*.07)*8 + mx*6) + '%');
+  root.setProperty('--gy', (38 + Math.cos(time*.05)*6 + my*4) + '%');
+
+  ELEMENTS.forEach(e => {
+    let o = val(e.t.o, u, 1); const n = e.node;
+    if(e.amb.blink) o *= .25 + .75*Math.max(0, Math.sin(time*e.amb.blink*TAU));
+    if(o < .002){ n.style.visibility = 'hidden'; return; }
+    n.style.visibility = 'visible';
+    n.style.opacity = o;
+    const a = e.amb, w = time*a.sp*TAU + e.ph;
+    const x = val(e.t.x,u,0) + Math.sin(w*.77)*a.x - mx*e.depth*2.2;
+    const y = val(e.t.y,u,0) + Math.sin(w)*a.y - my*e.depth*1.4;
+    const r = val(e.t.r,u,0) + Math.sin(w*.61+1)*a.r + time*a.spin;
+    const s = val(e.t.s,u,1) * (1 + Math.sin(w*.9)*a.s);
+    n.style.transform = `translate(-50%,-50%) translate(${x}vw, ${y}vh) rotate(${r}deg) scale(${s})`;
+  });
+
+  LINES.forEach(l => {
+    const [a,b] = l, n = l.node;
+    if(u <= a || u >= b){ n.style.visibility = 'hidden'; return; }
+    n.style.visibility = 'visible';
+    const k = l.words.length, span = Math.min(1.1, .3 + k*.025);
+    const inP = (u-a)/span, out = ease(clamp01((b-u)/.35));
+    l.words.forEach((w, i) => {
+      const wi = ease(clamp01((inP*(k+2) - i)/2));
+      const o = Math.min(wi, out);
+      w.style.opacity = o;
+      w.style.transform = `translateY(${(1-wi)*14}px)`;
+      w.style.filter = wi < 1 ? `blur(${(1-wi)*5}px)` : 'none';
+    });
+  });
+
+  expEl.style.opacity = val(expT.o, u, 0);
+  dot.style.top = (u/U_END*100) + '%';
+  hint.style.opacity = document.body.classList.contains('started') ? Math.max(0, .8 - u*1.6) * (.6 + .4*Math.sin(time*2)) : 0;
+  mixAudio(u);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
