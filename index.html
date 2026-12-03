@@ -13,7 +13,11 @@
   HOW TO ADD YOUR ART
   1. Put your scans in a folder called art/ next to this file.
   2. In the ART block below, replace null with the file path, e.g. maze: 'art/maze.png'.
-  3. Anything left as null shows an empty "illustration" frame with its name.
+  3. Anything left as null shows a rough stand-in sketch. Add #frames to the URL to see empty labeled frames instead.
+
+  USER TESTING
+  At the end a "Share your thoughts" button asks each tester a few questions.
+  Answers and scroll data save in this browser. Add #results to the URL (or click "results" on the start screen) to see them all.
 
   Real cyanotype prints (blue paper, white shapes): INK_MODE = false.
     Layers blend with "lighten", so the blue paper melts into the background. No cutting out.
@@ -34,7 +38,7 @@
   #stage { position:fixed; inset:0; overflow:hidden; isolation:isolate;
     background:radial-gradient(ellipse at var(--gx) var(--gy), #3c6fb6 0%, #27518f 55%, #1a3b72 100%); }
   .layer { position:absolute; pointer-events:none; mix-blend-mode:lighten; will-change:transform, opacity; container-type:inline-size; }
-  .layer img { width:100%; height:auto; display:block; }
+  .layer img, .layer svg { width:100%; height:auto; display:block; }
 
   /* empty illustration frames */
   .ph { width:100%; border:1.5px dashed rgba(241,237,226,.7); background:rgba(241,237,226,.05);
@@ -52,6 +56,8 @@
   #vignette { position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(ellipse at center, transparent 50%, rgba(8,20,50,.6) 100%); }
 
+  #textbed { position:absolute; z-index:1; inset:0; pointer-events:none;
+    background:linear-gradient(to top, rgba(10,24,58,.8) 0%, rgba(10,24,58,.5) 20%, transparent 38%); }
   #text { position:fixed; inset:0; pointer-events:none; }
   .line { position:absolute; left:50%; bottom:8%; width:min(88vw, 40ch); transform:translateX(-50%);
     text-align:center; font-style:italic; font-size:clamp(18px, 2.1vw, 28px); line-height:1.38;
@@ -80,12 +86,41 @@
     border:1px solid rgba(241,237,226,.6); padding:12px 26px; cursor:pointer; transition:background .3s; }
   #start button:hover { background:rgba(241,237,226,.12); }
   #start button.quiet { border-color:transparent; opacity:.65; }
+  /* user testing */
+  #fb-open { position:fixed; left:50%; bottom:4vh; transform:translate(-50%, 20px); z-index:8; opacity:0; pointer-events:none;
+    font:inherit; font-size:17px; letter-spacing:.12em; color:var(--ink); background:rgba(18,40,82,.6);
+    border:1px solid rgba(241,237,226,.6); padding:12px 26px; cursor:pointer; transition:opacity 1s, transform 1s; }
+  #fb-open.show { opacity:1; pointer-events:auto; transform:translate(-50%, 0); }
+  .panel { position:fixed; inset:0; z-index:12; display:flex; align-items:flex-start; justify-content:center; overflow-y:auto;
+    background:rgba(12,28,64,.94); padding:8vh 20px; opacity:0; pointer-events:none; transition:opacity .6s; }
+  .panel.show { opacity:1; pointer-events:auto; }
+  .panel .in { width:min(560px, 100%); }
+  .panel h2 { font-family:'Cravelo', 'Cormorant Garamond', serif; font-weight:400; font-size:clamp(34px, 5vw, 52px); margin-bottom:8px; }
+  .panel p { font-style:italic; font-size:18px; opacity:.8; margin-bottom:26px; }
+  #fb-form label { display:block; font-size:19px; margin-bottom:20px; }
+  #fb-form textarea { display:block; width:100%; margin-top:8px; font:inherit; font-size:18px; color:var(--ink);
+    background:rgba(241,237,226,.06); border:1px solid rgba(241,237,226,.3); padding:10px 12px; resize:vertical; }
+  #fb-form textarea:focus { outline:none; border-color:rgba(241,237,226,.75); }
+  .scale { display:flex; gap:8px; margin-top:10px; }
+  .scale button, .panel .btn { font:inherit; font-size:17px; color:var(--ink); background:transparent; cursor:pointer;
+    border:1px solid rgba(241,237,226,.45); padding:8px 18px; letter-spacing:.06em; }
+  .scale button.on { background:var(--ink); color:#12306a; }
+  .panel .btn.main { border-color:var(--ink); }
+  .panel .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  #fb-done { display:none; }
+  pre.sum { white-space:pre-wrap; font:14px/1.5 ui-monospace, Menlo, monospace; background:rgba(0,0,0,.2); padding:14px;
+    margin:18px 0; user-select:text; max-height:60vh; overflow:auto; }
+  #res-link { position:fixed; right:16px; bottom:12px; font:12px ui-monospace, Menlo, monospace; letter-spacing:.1em;
+    opacity:.35; background:none; border:0; color:var(--ink); cursor:pointer; z-index:11; }
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+    <filter id="roughS"><feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
     <filter id="cyano" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0"/>
       <feComponentTransfer>
@@ -101,12 +136,32 @@
   <div id="layers"></div>
   <div id="exposure"></div>
   <div id="vignette"></div>
+  <div id="textbed"></div>
   <div id="grain"></div>
 </div>
 <div id="text"></div>
 <div id="depth"><i></i></div>
 <div id="hint">scroll</div>
 <div id="spacer"></div>
+<button id="fb-open">Share your thoughts</button>
+<div id="fb" class="panel"><div class="in">
+  <h2>Thank you for reading</h2>
+  <p>A few quick questions. There are no wrong answers.</p>
+  <div id="fb-form"></div>
+  <div class="row" id="fb-actions"><button class="btn main" id="fb-save">Save answers</button><button class="btn" id="fb-later">Back to the story</button></div>
+  <div id="fb-done">
+    <p>Saved. Thank you.</p>
+    <pre class="sum" id="fb-summary"></pre>
+    <div class="row"><button class="btn" id="fb-copy">Copy results</button><button class="btn main" id="fb-next">Start over for the next person</button></div>
+  </div>
+</div></div>
+<div id="results" class="panel"><div class="in">
+  <h2>Test results</h2>
+  <p>Every session saved in this browser.</p>
+  <pre class="sum" id="res-list"></pre>
+  <div class="row"><button class="btn main" id="res-copy">Copy all</button><button class="btn" id="res-clear">Clear all</button><button class="btn" id="res-close">Close</button></div>
+</div></div>
+
 
 <div id="start">
   <h1>Tidemark</h1>
@@ -115,6 +170,7 @@
     <button id="go-sound">Begin with sound</button>
     <button id="go-quiet" class="quiet">Without sound</button>
   </div>
+  <button id="res-link">results</button>
 </div>
 
 <script>
@@ -181,10 +237,10 @@ const ELEMENTS = [
     [17.3,{o:0,y:8}], [18.2,{o:1,y:0}], [31,{o:.9}], [31.6,{o:0}] ]},
   { art:'girl', w:'min(17vh,23vw)', left:52, top:47, depth:.8, amb:{y:1.2, r:3, sp:.32}, keys:[
     [17.5,{o:0}], [18.3,{o:1}], [25,{o:1}], [25.4,{o:0}] ]},
-  { art:'sea', w:'115vw', left:50, top:76, depth:.7, amb:{y:1, x:1.2, sp:.25}, keys:[
-    [19.3,{o:0,y:10}], [20.2,{o:1,y:0}], [31,{o:1}], [31.6,{o:0}] ]},
+  { art:'sea', w:'115vw', left:50, top:80, depth:.7, amb:{y:1, x:1.2, sp:.25}, keys:[
+    [19.3,{o:0,y:10}], [20.2,{o:.8,y:0}], [31,{o:.8}], [31.6,{o:0}] ]},
   { art:'sea', w:'150vw', left:46, top:90, depth:1.1, amb:{y:1.4, x:2, sp:.32}, keys:[
-    [19.6,{o:0,y:14}], [20.6,{o:.7,y:0}], [31,{o:.7}], [31.6,{o:0}] ]},
+    [19.6,{o:0,y:14}], [20.6,{o:.4,y:0}], [31,{o:.4}], [31.6,{o:0}] ]},
   { art:'clouds', w:'140vw', left:50, top:24, depth:1.5, amb:{x:2, y:.5, sp:.06}, keys:[
     [20.8,{o:0,x:20}], [21.8,{o:.7}], [24.6,{o:.6,x:-25}], [25.2,{o:0}] ]},
 
@@ -266,6 +322,149 @@ const MIX = [
 ];
 
 /* =========================================================
+   STAND-IN DRAWINGS
+   Rough cyanotype-style sketches used until your scans are in.
+   Add #frames to the URL to see the empty labeled frames instead.
+   ========================================================= */
+const INK = '#f1ede2', CUT = '#2b5aa0';
+function seeded(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function wv(y, amp, len, ph, w){ let d = `M0 ${y}`; for(let x=0;x<=w;x+=8) d += ` L${x} ${(y+Math.sin(x/len+ph)*amp).toFixed(1)}`; return d; }
+const sv = (vb, inner, f='rough') => `<svg viewBox="${vb}"><g filter="url(#${f})">${inner}</g></svg>`;
+
+const STANDIN = {
+  shore(){
+    const r = seeded(3); let dots = '';
+    for(let i=0;i<46;i++) dots += `<circle cx="${(r()*440).toFixed(0)}" cy="${(110+r()*85).toFixed(0)}" r="${(0.8+r()*1.4).toFixed(1)}"/>`;
+    return sv('0 0 440 200', `<g fill="none" stroke="${INK}" stroke-linecap="round">
+      <path d="${wv(28,3,22,0,440)}" stroke-width="2" opacity=".65"/>
+      <path d="${wv(54,4,28,1,440)}" stroke-width="2.5" opacity=".8"/>
+      <path d="M0 95 C80 80 140 105 220 92 C300 80 360 100 440 88" stroke-width="3.5"/></g>
+      <path d="M0 95 C80 80 140 105 220 92 C300 80 360 100 440 88 L440 200 L0 200Z" fill="${INK}" fill-opacity=".14"/>
+      <g fill="${INK}" opacity=".55">${dots}</g>`);
+  },
+  island(){
+    return sv('0 0 360 200', `<g fill="none" stroke="${INK}" stroke-linecap="round">
+      <path d="${wv(172,3,20,0,360)}" stroke-width="2.5" opacity=".8"/>
+      <path d="${wv(190,3,26,1,360)}" stroke-width="2" opacity=".55"/>
+      <path d="M190 124 C195 92 205 62 222 38" stroke-width="6"/>
+      <path d="M222 38 C200 30 180 36 168 52 M222 38 C240 24 262 26 278 42 M222 38 C214 18 200 10 184 12 M222 38 C236 16 252 12 268 16 M222 38 C230 52 238 62 246 76" stroke-width="5"/>
+      <path d="M122 130 C118 112 112 98 102 88" stroke-width="5"/>
+      <path d="M102 88 C88 82 78 86 70 96 M102 88 C112 76 126 76 136 86 M102 88 C96 74 86 68 76 70" stroke-width="4"/></g>
+      <path d="M36 164 C80 112 270 104 326 164 Z" fill="${INK}" fill-opacity=".9"/>`);
+  },
+  girl(){
+    return sv('0 0 84 200', `<g fill="${INK}">
+      <path d="M28 24 C28 6 56 6 56 24 C58 40 61 52 63 62 L21 62 C23 52 26 40 28 24Z" opacity=".85"/>
+      <circle cx="42" cy="24" r="12"/>
+      <path d="M42 40 C32 42 30 60 28 80 L18 142 L66 142 L56 80 C54 60 52 42 42 40Z"/></g>
+      <g stroke="${INK}" stroke-linecap="round" fill="none">
+      <path d="M36 140 L35 192 M48 140 L49 192" stroke-width="5"/>
+      <path d="M33 54 L23 104 M51 54 L61 104" stroke-width="4"/></g>`);
+  },
+  girl_lying(){
+    return sv('0 0 260 100', `<g fill="${INK}">
+      <path d="M14 62 C2 50 8 34 24 32 C32 40 34 54 30 70 Z" opacity=".85"/>
+      <circle cx="34" cy="58" r="12"/>
+      <path d="M46 50 C70 42 140 44 170 52 L176 68 C140 74 80 74 48 68Z"/></g>
+      <g stroke="${INK}" stroke-linecap="round" fill="none">
+      <path d="M172 56 L246 52 M172 64 L244 66" stroke-width="5"/>
+      <path d="M60 52 C80 40 100 36 112 40 M64 66 L118 80" stroke-width="4"/>
+      <path d="M0 88 L260 88" stroke-width="2" opacity=".4"/></g>`);
+  },
+  girl_sitting(){
+    return sv('0 0 160 200', `<g fill="${INK}">
+      <path d="M54 30 C50 10 84 6 88 26 C92 44 86 66 80 80 L58 76 C58 60 56 44 54 30Z" opacity=".85"/>
+      <circle cx="70" cy="30" r="14"/>
+      <path d="M62 46 C50 70 48 110 56 152 L110 152 C108 130 104 112 96 100 C90 80 84 60 78 46Z"/>
+      <path d="M86 104 C100 84 124 86 126 102 L120 152 L96 152Z"/></g>
+      <g stroke="${INK}" stroke-linecap="round" fill="none">
+      <path d="M74 62 C88 82 104 94 120 100" stroke-width="4"/>
+      <path d="M0 158 L160 158" stroke-width="2" opacity=".4"/></g>`);
+  },
+  shell(){
+    let pts = [], ribs = '';
+    for(let i=0;i<=12;i++){ const a = (-62 + i*124/12) * Math.PI/180;
+      pts.push(`${(Math.sin(a)*72).toFixed(1)},${(36-Math.cos(a)*72).toFixed(1)}`); }
+    for(let i=1;i<12;i++){ const a = (-62 + i*124/12) * Math.PI/180;
+      ribs += `M0 36 L${(Math.sin(a)*70).toFixed(1)} ${(36-Math.cos(a)*70).toFixed(1)} `; }
+    return sv('-50 -50 100 100', `<polygon points="0,36 ${pts.join(' ')}" fill="${INK}"/>
+      <rect x="-12" y="30" width="24" height="10" rx="3" fill="${INK}"/>
+      <path d="${ribs}" stroke="${CUT}" stroke-width="2.2" fill="none"/>`, 'roughS');
+  },
+  sun(){
+    let rays = '';
+    for(let i=0;i<18;i++){ const a=i*20*Math.PI/180;
+      rays += `M${(Math.cos(a)*56).toFixed(1)} ${(Math.sin(a)*56).toFixed(1)} L${(Math.cos(a)*84).toFixed(1)} ${(Math.sin(a)*84).toFixed(1)} `; }
+    return sv('-100 -100 200 200', `<circle r="44" fill="${INK}"/><path d="${rays}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <circle r="93" fill="none" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`);
+  },
+  window(){
+    return sv('0 0 160 200', `<rect x="16" y="16" width="128" height="138" fill="${INK}" opacity=".16"/>
+      <path d="M10 10 C24 60 18 120 30 160 L10 160Z M150 10 C136 60 142 120 130 160 L150 160Z" fill="${INK}" opacity=".5"/>
+      <g fill="none" stroke="${INK}" stroke-width="5"><rect x="10" y="10" width="140" height="150"/><path d="M80 10 V160 M10 85 H150"/></g>
+      <rect x="0" y="160" width="160" height="10" fill="${INK}"/>
+      <path d="M100 160 L104 142 C106 133 126 133 128 142 L132 160Z" fill="${INK}"/>
+      <path d="M104 148 L93 139 M110 136 C112 126 122 126 124 136" stroke="${INK}" stroke-width="3" fill="none"/>
+      <g fill="${INK}" opacity=".14"><polygon points="20,170 60,170 90,200 30,200"/><polygon points="90,170 140,170 160,200 110,200"/></g>`);
+  },
+  storm(){
+    const r = seeded(9); let rain = '';
+    for(let i=0;i<80;i++){ const x = r()*640-20, y = 40+r()*160; rain += `M${x.toFixed(0)} ${y.toFixed(0)} l-10 26 `; }
+    return `<svg viewBox="0 0 600 200"><g filter="url(#soft)" fill="${INK}" opacity=".55">
+      <ellipse cx="120" cy="40" rx="130" ry="34"/><ellipse cx="300" cy="30" rx="150" ry="36"/><ellipse cx="490" cy="44" rx="130" ry="32"/></g>
+      <g filter="url(#rough)"><path d="${rain}" stroke="${INK}" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>
+      <path d="M380 50 L360 98 L378 100 L350 160" stroke="${INK}" stroke-width="4" fill="none" stroke-linejoin="bevel"/></g></svg>`;
+  },
+  raft(){
+    let seams = ''; for(let x=50;x<200;x+=30) seams += `M${x} 62 V78 `;
+    return sv('0 0 220 100', `<rect x="20" y="60" width="180" height="18" rx="9" fill="${INK}"/>
+      <path d="${seams}" stroke="${CUT}" stroke-width="2"/>
+      <path d="M40 58 L46 80 M180 58 L174 80" stroke="${CUT}" stroke-width="2.5"/>
+      <path d="M36 60 L34 14" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M36 16 C56 20 62 34 56 46 L36 44Z" fill="${INK}" opacity=".85"/>
+      <g fill="none" stroke="${INK}" stroke-linecap="round" opacity=".5"><path d="${wv(86,2,12,0,220)}" stroke-width="2"/><path d="${wv(96,2,16,1,220)}" stroke-width="1.5"/></g>`);
+  },
+  sea(){
+    return sv('0 0 800 178', `<g fill="none" stroke="${INK}" stroke-linecap="round">
+      <path d="${wv(24,5,26,0,800)}" stroke-width="2.5"/><path d="${wv(58,7,34,1.3,800)}" stroke-width="3"/>
+      <path d="${wv(96,9,42,2.1,800)}" stroke-width="3.5"/><path d="${wv(138,11,50,.4,800)}" stroke-width="4"/></g>`);
+  },
+  clouds(){
+    return `<svg viewBox="0 0 600 150"><g filter="url(#soft)" fill="${INK}" opacity=".6">
+      <ellipse cx="90" cy="80" rx="80" ry="22"/><ellipse cx="150" cy="65" rx="60" ry="26"/>
+      <ellipse cx="380" cy="55" rx="95" ry="20"/><ellipse cx="450" cy="72" rx="70" ry="24"/><ellipse cx="260" cy="110" rx="70" ry="14"/></g></svg>`;
+  },
+  stars(){
+    const r = seeded(21); let s = '';
+    for(let i=0;i<110;i++) s += `<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*200).toFixed(0)}" r="${(0.5+r()*r()*2.4).toFixed(1)}" opacity="${(0.4+r()*0.6).toFixed(2)}"/>`;
+    return `<svg viewBox="0 0 600 200"><g fill="${INK}">${s}</g></svg>`;
+  },
+  north_star(){
+    return `<svg viewBox="-50 -50 100 100"><circle r="24" fill="${INK}" opacity=".35" filter="url(#soft)"/>
+      <path d="M0 -46 L7 -7 L46 0 L7 7 L0 46 L-7 7 L-46 0 L-7 -7Z" fill="${INK}"/></svg>`;
+  },
+  lighthouse(){
+    return sv('0 0 80 200', `<circle cx="40" cy="38" r="16" fill="${INK}" opacity=".5" filter="url(#soft)"/>
+      <path d="M0 200 C10 180 70 180 80 200Z" fill="${INK}" opacity=".7"/>
+      <path d="M26 186 L32 56 L48 56 L54 186Z" fill="${INK}"/>
+      <path d="M30 100 L50 100 L51 118 L29 118Z M28 146 L52 146 L53 164 L27 164Z" fill="${CUT}"/>
+      <rect x="24" y="50" width="32" height="6" fill="${INK}"/>
+      <rect x="31" y="30" width="18" height="20" fill="${INK}"/><path d="M28 30 L52 30 L40 16Z" fill="${INK}"/>`);
+  },
+  home(){
+    return sv('0 0 240 200', `<circle cx="153" cy="135" r="34" fill="${INK}" opacity=".35" filter="url(#soft)"/>
+      <rect x="40" y="90" width="160" height="100" fill="${INK}" opacity=".12"/>
+      <g fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round">
+        <rect x="40" y="90" width="160" height="100"/><path d="M28 94 L120 30 L212 94"/>
+        <path d="M160 72 V44 H174 V82"/><rect x="70" y="130" width="30" height="60"/></g>
+      <rect x="130" y="115" width="46" height="40" fill="${INK}"/>
+      <path d="M153 115 V155 M130 135 H176" stroke="${CUT}" stroke-width="2.5"/>
+      <path d="M0 192 H240" stroke="${INK}" stroke-width="2" opacity=".4"/>`);
+  },
+};
+
+/* =========================================================
    3. ENGINE
    ========================================================= */
 const ease = t => t*t*(3-2*t);
@@ -288,6 +487,7 @@ function val(list, u, def){
 }
 
 const layersEl = document.getElementById('layers');
+const SHOW_FRAMES = location.hash === '#frames';
 function frameHTML(name){
   const a = ART[name];
   const cls = ['ph'];
@@ -302,8 +502,8 @@ ELEMENTS.forEach(e => {
   const a = ART[e.art];
   if(a.src){
     d.innerHTML = `<img src="${a.src}" alt="" style="${INK_MODE ? 'filter:url(#cyano)' : ''}">`;
-    d.querySelector('img').onerror = () => { d.innerHTML = frameHTML(e.art); };
-  } else d.innerHTML = frameHTML(e.art);
+    d.querySelector('img').onerror = () => { d.innerHTML = STANDIN[e.art] ? STANDIN[e.art]() : frameHTML(e.art); };
+  } else d.innerHTML = (!SHOW_FRAMES && STANDIN[e.art]) ? STANDIN[e.art]() : frameHTML(e.art);
   layersEl.appendChild(d);
   e.node = d; e.t = tracks(e.keys);
   e.amb = Object.assign({x:0, y:.4, r:.4, s:0, sp:.25, spin:0}, e.amb || {});
@@ -368,12 +568,117 @@ function mixAudio(u){
 
 function begin(withSound){
   if(withSound){ try { startAudio(); } catch(e){} }
+  newTest(withSound);
   document.getElementById('start').classList.add('gone');
   document.body.classList.add('started');
   window.scrollTo(0,0);
 }
 document.getElementById('go-sound').onclick = () => begin(true);
 document.getElementById('go-quiet').onclick = () => begin(false);
+
+/* =========================================================
+   USER TESTING
+   Records how each person moves through the story, then asks
+   a few questions at the end. Everything is saved in this
+   browser. Add #results to the URL to see every session.
+   ========================================================= */
+const SCENES = [[0,'Title'],[1.5,'Shore'],[5.4,'Island'],[7.4,'Shells'],[9.4,'Memory'],[13.4,'Storm'],
+  [17.3,'Raft'],[19.3,'Leaving'],[23.1,'Sun'],[25.1,'Night'],[29,'Lighthouse'],[31.1,'Home'],[35.3,'End']];
+const sceneAt = u => { let n = SCENES[0][1]; for(const [s,name] of SCENES) if(u >= s) n = name; return n; };
+const STORE = 'tidemark-tests';
+const loadTests = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch(e){ return []; } };
+const saveTests = a => { try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} };
+
+let T = null;
+function newTest(sound){
+  T = { started:Date.now(), sound, dwell:{}, backs:[], maxU:0, goingBack:false, finished:null, last:performance.now(),
+        device: innerWidth < 700 ? 'phone' : 'laptop' };
+}
+function trackTest(target){
+  if(!T || T.finished) return;
+  const now = performance.now(), dt = Math.min(1, (now - T.last)/1000); T.last = now;
+  if(document.visibilityState === 'visible'){ const sc = sceneAt(target); T.dwell[sc] = (T.dwell[sc] || 0) + dt; }
+  if(target > T.maxU) T.maxU = target;
+  if(!T.goingBack && target < T.maxU - .4){ T.goingBack = true; T.backs.push(sceneAt(T.maxU)); }
+  if(T.goingBack && target >= T.maxU - .05) T.goingBack = false;
+  if(target >= U_END - .6){ T.finished = Date.now(); setTimeout(() => fbBtn.classList.add('show'), 2500); }
+}
+const fmt = s => s >= 60 ? `${Math.floor(s/60)}m ${Math.round(s%60)}s` : `${Math.round(s)}s`;
+function summary(t){
+  const lines = [];
+  lines.push(`Tester ${t.n}  ·  ${new Date(t.started).toLocaleString()}  ·  ${t.device}  ·  sound ${t.sound ? 'on' : 'off'}`);
+  lines.push(`Total time: ${fmt(((t.finished || Date.now()) - t.started)/1000)}`);
+  lines.push(`Time per scene: ` + SCENES.map(([,n]) => t.dwell[n] ? `${n} ${fmt(t.dwell[n])}` : null).filter(Boolean).join(' · '));
+  lines.push(`Scrolled back: ${t.backs.length ? t.backs.length + ' time(s), from ' + t.backs.join(', ') : 'never'}`);
+  if(t.answers) QUESTIONS.forEach(([id,q]) => lines.push(`${q}\n  ${t.answers[id] || '(no answer)'}`));
+  return lines.join('\n');
+}
+
+const QUESTIONS = [
+  ['feel',   'How did the ending make you feel?'],
+  ['scroll', 'Scrolling felt like (1 = reading a page, 5 = living through it)'],
+  ['lost',   'Was there a moment you felt lost or confused? Where?'],
+  ['slow',   'Was there a moment you wanted to slow down or go back?'],
+  ['stuck',  'Which image or moment stayed with you the most?'],
+  ['else',   'Anything else?'],
+];
+const fb = document.getElementById('fb'), fbBtn = document.getElementById('fb-open');
+const fbForm = document.getElementById('fb-form');
+fbForm.innerHTML = QUESTIONS.map(([id,q]) => id === 'scroll'
+  ? `<label>${q}<div class="scale" data-id="scroll">${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></label>`
+  : `<label>${q}<textarea data-id="${id}" rows="2"></textarea></label>`).join('');
+fbForm.querySelectorAll('.scale button').forEach(b => b.onclick = () => {
+  fbForm.querySelectorAll('.scale button').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
+fbBtn.onclick = () => { fb.classList.add('show'); fbBtn.classList.remove('show'); };
+document.getElementById('fb-later').onclick = () => { fb.classList.remove('show'); fbBtn.classList.add('show'); };
+
+function copyText(text, btn){
+  const done = ok => { const o = btn.textContent; btn.textContent = ok ? 'Copied' : 'Select and copy below'; setTimeout(() => btn.textContent = o, 1800); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch(e){ done(false); }
+}
+document.getElementById('fb-save').onclick = () => {
+  const answers = {};
+  fbForm.querySelectorAll('textarea').forEach(t => answers[t.dataset.id] = t.value.trim());
+  const on = fbForm.querySelector('.scale .on'); answers.scroll = on ? on.dataset.v : '';
+  const all = loadTests();
+  const rec = Object.assign({}, T, { answers, n: all.length + 1, finished: T.finished || Date.now() });
+  delete rec.last; delete rec.goingBack;
+  all.push(rec); saveTests(all);
+  fbForm.style.display = 'none';
+  document.getElementById('fb-actions').style.display = 'none';
+  document.getElementById('fb-done').style.display = 'block';
+  document.getElementById('fb-summary').textContent = summary(rec);
+  document.getElementById('fb-copy').onclick = e => copyText(summary(rec), e.target);
+};
+document.getElementById('fb-next').onclick = () => {
+  fbForm.querySelectorAll('textarea').forEach(t => t.value = '');
+  fbForm.querySelectorAll('.scale button').forEach(x => x.classList.remove('on'));
+  fbForm.style.display = ''; document.getElementById('fb-actions').style.display = '';
+  document.getElementById('fb-done').style.display = 'none';
+  fb.classList.remove('show'); fbBtn.classList.remove('show');
+  if(ctx){ try { ctx.close(); } catch(e){} ctx = null; gains = {}; }
+  T = null; window.scrollTo(0,0); cur = 0;
+  document.body.classList.remove('started');
+  document.getElementById('start').classList.remove('gone');
+};
+
+/* results view for you, the tester: add #results to the URL */
+const res = document.getElementById('results');
+function showResults(){
+  const all = loadTests();
+  document.getElementById('res-list').textContent = all.length ? all.map(summary).join('\n\n────────\n\n') : 'No sessions saved in this browser yet.';
+  res.classList.add('show');
+}
+document.getElementById('res-copy').onclick = e => copyText(loadTests().map(summary).join('\n\n────────\n\n'), e.target);
+const clr = document.getElementById('res-clear');
+clr.onclick = () => {
+  if(clr.dataset.armed){ saveTests([]); showResults(); clr.textContent = 'Clear all'; delete clr.dataset.armed; }
+  else { clr.dataset.armed = 1; clr.textContent = 'Tap again to delete everything'; setTimeout(() => { clr.textContent = 'Clear all'; delete clr.dataset.armed; }, 3000); }
+};
+document.getElementById('res-close').onclick = () => { res.classList.remove('show'); if(location.hash === '#results') history.replaceState(null, '', location.pathname); };
+document.getElementById('res-link').onclick = showResults;
+if(location.hash === '#results') showResults();
+window.addEventListener('hashchange', () => { if(location.hash === '#results') showResults(); });
 
 /* ---------- render loop ---------- */
 let cur = 0;
@@ -422,6 +727,7 @@ function frame(now){
   dot.style.top = (u/U_END*100) + '%';
   hint.style.opacity = document.body.classList.contains('started') ? Math.max(0, .8 - u*1.6) * (.6 + .4*Math.sin(time*2)) : 0;
   mixAudio(u);
+  if(document.body.classList.contains('started')) trackTest(target);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
