@@ -2,14 +2,14 @@
 
 A scroll-driven cyanotype story about a girl stranded on an island who finds her way back home. Made for Hypercinema at NYU IMA. Inspired by SBS's *The Boat*.
 
-The reader's scroll moves time forward. Illustrations sit in layers that drift and sway, the text comes in word by word, and the sound (wind, sea, a hum, the sun) changes with where you are in the story.
+The reader's scroll moves time forward. Each scene is a full-screen cyanotype image with slow camera drift, the text comes in a few words at a time, and the sound (sea, wind, rain, a hum, soft music) follows where you are in the story. Some things can be clicked: the shells, the star and the lit window.
 
-## Adding illustrations
+## Art
 
-1. Put scans in `art/`.
-2. In `index.html`, find the `ART` block and replace `src:null` with the path, for example `shore: { src:'art/shore.png', aspect:2.2 }`.
-3. Real cyanotype scans: keep `INK_MODE = false`. Black ink on white: set `INK_MODE = true`.
+Scenes live in `art/` as 16:9 images: shore, island, window, storm, raft, sea, sun, night, lighthouse, home, plus `shell.png`. The current ones are stand-ins made in code and graded to one cyanotype blue. To use a real print, save a 16:9 scan with the same file name.
 
-Anything without art shows an empty "illustration" frame with its name.
+## User testing
+
+At the end, "Share your thoughts" asks six questions. Add `#results` to the URL to see every saved session in that browser.
 
 Illustrations by Zoe Sung.
