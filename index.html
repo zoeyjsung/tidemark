@@ -10,13 +10,11 @@
 <!--
   TIDEMARK: a scroll-driven cyanotype story about a girl finding her way home.
 
-  ART
-  Each scene is one full-screen image in art/: shore, island, window, storm, raft,
-  sea, sun, night, lighthouse, home (.jpg, 16:9), plus shell.png for the day count.
-  To swap in your own prints, save a 16:9 scan with the same name and replace the file.
-  The current images are by other artists, used with permission, regraded to one blue. Credits are in CREDITS below.
+  Built like The Boat: every scene is made of cut-out pieces (clouds, sea, rocks, raft,
+  lighthouse, house, shells, stars, hands) that move at their own speed as you scroll.
+  The pieces are in art/ as .webp files, cut from cyanotypes and photographs by other
+  artists, used with permission and regraded to one blue. Credits are in CREDITS below.
 
-  USER TESTING
   "Share your thoughts" at the end asks testers six questions. Add #results to the URL
   (or click "results" on the start screen) to see every saved session in this browser.
 -->
@@ -29,55 +27,52 @@
   body.started { overflow-y:auto; }
   #spacer { width:1px; }
 
-  #stage { position:fixed; inset:0; overflow:hidden; background:#1b3d75; }
-  .scene { position:absolute; inset:0; opacity:0; visibility:hidden; will-change:opacity; }
-  .frame { position:absolute; left:50%; top:50%; width:max(100vw, 177.78vh); height:max(100vh, 56.25vw);
-    transform:translate(-50%,-50%); will-change:transform; }
-  .frame img.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-  #tint { position:absolute; inset:0; mix-blend-mode:soft-light; pointer-events:none; }
-  #exposure { position:absolute; inset:0; background:var(--deep); mix-blend-mode:multiply; opacity:0; pointer-events:none; }
+  #stage { position:fixed; inset:0; overflow:hidden; background:#9fbbe0; contain:strict; }
+  #sky { position:absolute; inset:0; }
+  .layer { position:absolute; left:0; top:0; will-change:transform, opacity; pointer-events:none; visibility:hidden; }
+  .layer > img { width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; }
+  #shade { position:absolute; inset:0; background:var(--deep); opacity:0; pointer-events:none; }
   #fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  #flash { position:absolute; inset:0; background:#eef3ff; opacity:0; pointer-events:none; mix-blend-mode:screen; }
+  #flash { position:absolute; inset:0; background:#eef3ff; opacity:0; pointer-events:none; }
   #bolt { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; }
   #vignette { position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at center, transparent 52%, rgba(8,20,50,.55) 100%); }
-  #grain { position:absolute; inset:-200px; pointer-events:none; opacity:.34; mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    background:radial-gradient(ellipse at center, transparent 50%, rgba(8,20,50,.5) 100%); }
   #textbed { position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(to top, rgba(10,24,58,.86) 0%, rgba(10,24,58,.55) 22%, transparent 44%); }
+    background:linear-gradient(to top, rgba(10,24,58,.8) 0%, rgba(10,24,58,.45) 22%, transparent 42%); }
+  #grain { position:absolute; inset:-120px; pointer-events:none; opacity:.16;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
-  /* things inside a scene that line up with the picture */
-  .spot { position:absolute; transform:translate(-50%,-50%); }
-  .lamp { width:9%; aspect-ratio:1; border-radius:50%;
-    background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(220,232,255,.45) 25%, transparent 70%);
-    mix-blend-mode:screen; animation:blink 2.2s ease-in-out infinite; }
-  @keyframes blink { 0%,100% { opacity:.15; } 45%,60% { opacity:1; } }
-  .bird { position:absolute; width:1.6%; animation:fly 26s linear infinite; }
-  .bird svg { width:100%; display:block; animation:flap .9s ease-in-out infinite; transform-origin:center; }
+  /* moving details inside pieces */
+  .lamp { position:absolute; left:50%; top:6%; width:260%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(220,232,255,.5) 18%, transparent 60%); animation:blink 2.4s ease-in-out infinite; }
+  .beam { position:absolute; left:50%; top:6%; width:1400%; height:60%; transform-origin:0 50%; translate:0 -50%;
+    background:linear-gradient(90deg, rgba(235,242,255,.55), rgba(235,242,255,0) 80%); clip-path:polygon(0 48%, 100% 0, 100% 100%, 0 52%);
+    animation:sweep 7s ease-in-out infinite; opacity:.7; }
+  @keyframes blink { 0%,100% { opacity:.2; } 45%,60% { opacity:1; } }
+  @keyframes sweep { 0% { rotate:190deg; } 50% { rotate:160deg; } 100% { rotate:190deg; } }
+  .bird { position:absolute; width:1.6vw; animation:fly 30s linear infinite; }
+  .bird svg { width:100%; display:block; animation:flap .9s ease-in-out infinite; }
   @keyframes flap { 50% { transform:scaleY(.35); } }
-  @keyframes fly { from { translate:0 0; } to { translate:-40vw -6vh; } }
-  .twinkle { position:absolute; width:.35%; aspect-ratio:1; border-radius:50%; background:#fff; box-shadow:0 0 8px 2px rgba(255,255,255,.6);
-    animation:tw 3s ease-in-out infinite; }
-  @keyframes tw { 50% { opacity:.2; } }
+  @keyframes fly { from { translate:0 0; } to { translate:-50vw -8vh; } }
+  .shimmer { animation:shim 2.2s ease-in-out infinite; }
+  @keyframes shim { 50% { opacity:.55; } }
 
   /* clickables */
-  .click { cursor:pointer; pointer-events:auto; }
-  .click::after { content:''; position:absolute; inset:-30%; border-radius:50%; border:1.5px solid rgba(241,237,226,.55);
+  .click { cursor:pointer; pointer-events:auto !important; }
+  .ring::after { content:''; position:absolute; inset:-30%; border-radius:50%; border:1.5px solid rgba(241,237,226,.6);
     animation:ring 2.6s ease-out infinite; pointer-events:none; }
-  .click.done::after { display:none; }
+  .done.ring::after, .done::after { display:none; }
   @keyframes ring { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(1.5); opacity:0; } }
-  #overlays { position:absolute; inset:0; pointer-events:none; }
-  .shell { position:absolute; width:3.4vw; min-width:30px; transform:translate(-50%,-50%); will-change:transform, opacity; pointer-events:none; }
-  .shell img { width:100%; display:block; transition:transform .3s; }
-  .shell.click:hover img { transform:scale(1.18) rotate(-8deg); }
-  .shell.click::after { inset:-18%; }
-  #star { position:absolute; left:73%; top:15%; width:4.2vw; aspect-ratio:1; transform:translate(-50%,-50%); opacity:0; }
+  .shell { position:absolute; left:0; top:0; width:2.6vw; min-width:24px; will-change:transform, opacity; visibility:hidden; }
+  .shell img { width:100%; display:block; transition:transform .3s; filter:drop-shadow(0 2px 6px rgba(8,20,50,.5)); }
+  .shell.click:hover img { transform:scale(1.2) rotate(-10deg); }
+  #star { position:absolute; left:73%; top:16%; width:4vw; aspect-ratio:1; transform:translate(-50%,-50%); opacity:0; }
   #star .core { position:absolute; inset:0; transition:transform .8s, filter .8s; animation:breathe 2.4s ease-in-out infinite; }
-  #star.done .core { transform:scale(1.7); filter:drop-shadow(0 0 18px #fff); }
+  #star.done .core { transform:scale(1.8); filter:drop-shadow(0 0 18px #fff); }
   @keyframes breathe { 50% { transform:scale(1.15); } }
-  .winlit { position:absolute; left:46.8%; top:65.5%; width:4.5%; height:11%; transform:translate(-50%,-50%); border-radius:4px;
-    background:radial-gradient(ellipse, rgba(255,250,235,.55), transparent 70%); mix-blend-mode:screen; transition:opacity 1.2s, transform 1.2s; opacity:.4; }
-  .winlit.done { opacity:1; transform:translate(-50%,-50%) scale(1.6); }
+  .winlit { position:absolute; left:46.6%; top:43.3%; width:4.6%; height:8.2%; transform:translate(-50%,-50%); border-radius:3px;
+    background:radial-gradient(ellipse, rgba(255,250,235,.7), transparent 70%); transition:opacity 1.2s, transform 1.2s; opacity:.35; }
+  .winlit.done { opacity:1; transform:translate(-50%,-50%) scale(1.8); }
   .float { position:fixed; pointer-events:none; font-style:italic; font-size:clamp(18px, 1.6vw, 24px); color:var(--ink);
     text-shadow:0 0 12px rgba(10,25,60,.9); animation:floatup 2.6s ease-out forwards; z-index:6; white-space:nowrap; }
   @keyframes floatup { from { opacity:0; transform:translate(-50%, 0); } 15% { opacity:1; } to { opacity:0; transform:translate(-50%, -60px); } }
@@ -87,11 +82,11 @@
   .line { position:absolute; left:50%; bottom:9%; width:min(86vw, 34ch); transform:translateX(-50%);
     text-align:center; font-style:italic; font-size:clamp(21px, 2.25vw, 32px); line-height:1.36; text-wrap:balance;
     text-shadow:0 0 16px rgba(10,25,60,.95), 0 0 4px rgba(10,25,60,.9); visibility:hidden; }
-  .line .w { display:inline-block; white-space:pre; will-change:opacity, transform, filter; }
-  .line.title { bottom:auto; top:36%; font-family:'Cravelo', 'EB Garamond', serif; font-style:normal; letter-spacing:.03em;
+  .line .w { display:inline-block; white-space:pre; }
+  .line.title { bottom:auto; top:34%; font-family:'Cravelo', 'EB Garamond', serif; font-style:normal; letter-spacing:.03em;
     font-size:clamp(60px, 10vw, 140px); width:auto; white-space:nowrap; line-height:1; }
-  .line.title.end { top:12%; }
-  .line.sub { bottom:auto; top:calc(36% + clamp(70px, 11vw, 156px)); font-size:clamp(17px, 1.7vw, 23px); letter-spacing:.1em; }
+  .line.title.end { top:10%; }
+  .line.sub { bottom:auto; top:calc(34% + clamp(70px, 11vw, 156px)); font-size:clamp(17px, 1.7vw, 23px); letter-spacing:.1em; }
   .line.credit { bottom:9%; font-style:normal; font-size:clamp(13px, 1.1vw, 16px); letter-spacing:.14em; width:min(90vw, 60ch); }
 
   #depth { position:fixed; right:22px; top:15vh; height:70vh; width:1px; background:rgba(241,237,226,.25); pointer-events:none; z-index:5; }
@@ -144,15 +139,19 @@
   .credits { font-size:16px; line-height:1.7; opacity:.85; margin:0 0 26px; columns:2 260px; }
   .credits b { font-weight:500; }
   .sheet img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border:1px solid rgba(241,237,226,.2); }
+
+  .sheet { grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); }
+  .sheet img { aspect-ratio:1; object-fit:contain; background:#24467f; }
+  .credits { font-size:16px; line-height:1.7; opacity:.85; margin:0 0 26px; columns:2 260px; }
+  .credits b { font-weight:500; }
 </style>
 </head>
 <body>
 
 <div id="stage">
-  <div id="scenes"></div>
-  <div id="tint"></div>
-  <div id="exposure"></div>
-  <div id="overlays"></div>
+  <div id="sky"></div>
+  <div id="layers"></div>
+  <div id="shade"></div>
   <canvas id="fx"></canvas>
   <svg id="bolt" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="" fill="none" stroke="#fff" stroke-width=".35" stroke-linejoin="bevel"/></svg>
   <div id="flash"></div>
@@ -188,7 +187,7 @@
     <div><b>Rinse and scan</b>Washed until the blue comes in, then scanned one scene at a time.</div>
     <div><b>Build</b>Every scene, line of text and sound is tied to how far you have scrolled.</div>
   </div>
-  <p>The scenes are cyanotypes and photographs by other artists, used with their permission, upscaled and regraded to one cyanotype blue so they read as one story.</p>
+  <p>Every scene is built from pieces cut out of cyanotypes and photographs by other artists, used with their permission, then regraded to one cyanotype blue and layered so each piece moves on its own.</p>
   <div class="sheet" id="sheet"></div>
   <div class="credits" id="credits"></div>
   <div class="row"><button class="btn main" id="proc-close">Back to the story</button></div>
@@ -211,44 +210,88 @@
   <button id="res-link">results</button>
 </div>
 
+
 <script>
 const U_END = 37;
+const ART = 'art/';
 
 /* image credits, shown under "How it was made". Fill in the names in brackets. */
 const CREDITS = [
-  ['Shore',      '“Being the most beautiful green would mean nothing,” [artist]'],
-  ['Island',     '[artist]'],
-  ['Window',     '[artist]'],
-  ['Storm',      'Kyano Studio, “Vagues 1”'],
-  ['Raft',       '“Pitogo Cliff, Siquijor,” [photographer]'],
-  ['Open sea',   'ML (motherlouisiane)'],
-  ['Sun',        'Kyano Studio, Elements Collection'],
-  ['Night',      '[artist]'],
-  ['Lighthouse', 'Mélanie Colin'],
-  ['Home',       '“Atmospheric Photography,” [artist]'],
-  ['Shells',     '“Shell print,” [artist]'],
+  ['Clouds',              '“Blustery Clouds,” [artist]; cloud cyanotype, [artist]'],
+  ['Sea',                 'ML (motherlouisiane)'],
+  ['Storm sea and foam',  'Kyano Studio, “Vagues 1”'],
+  ['Rocks',               '[artist]'],
+  ['Raft',                '“Pitogo Cliff, Siquijor,” [photographer]'],
+  ['Lighthouse and waves','Mélanie Colin'],
+  ['House and clouds',    '“Atmospheric Photography,” [artist]'],
+  ['Sun',                 'Kyano Studio, Elements Collection'],
+  ['Stars',               '[artist]'],
+  ['Light on the water',  'Kind of Cyan'],
+  ['Window',              '[artist]'],
+  ['Hands',               '“don’t let me go pt 2,” [artist]'],
+  ['Shells',              'shell cyanotypes, [artist]; “Shell print,” [artist]'],
 ];
-const ART = 'art/';
 
 /* =========================================================
-   SCENES: one full-screen picture each.
-   from / to: where it fades in and out (1 unit = one screen of scrolling).
-   drift: which way the slow camera move goes.
+   PIECES
+   src: file in art/      w: width (vw)      x, y: where its anchor sits (% of screen)
+   anchor: 'center' | 'top' (top edge at y) | 'bottom' (bottom edge at y)
+   keys: [unit, {o opacity, dx/dy move (vw/vh), s scale, r rotation}]
+   para: how far it slides per screen of scrolling (vh). Bigger = closer.
+   amb: idle motion {x, y drift, r sway, s breathe, sp speed}
    ========================================================= */
-const SCENES = [
-  { id:'shore',      from:0,    to:5.7,  drift:1 },
-  { id:'island',     from:5.4,  to:9.8,  drift:-1 },
-  { id:'window',     from:9.5,  to:13.8, drift:1 },
-  { id:'storm',      from:13.5, to:17.5, drift:-1 },
-  { id:'raft',       from:17.2, to:19.7, drift:1 },
-  { id:'sea',        from:19.4, to:23.3, drift:-1 },
-  { id:'sun',        from:23.0, to:25.4, drift:1 },
-  { id:'night',      from:25.1, to:29.3, drift:-1 },
-  { id:'lighthouse', from:29.0, to:31.5, drift:1 },
-  { id:'home',       from:31.2, to:99,   drift:-1 },
+const fade = (a, b, o = 1, inT = .7, outT = .7) => [[a, {o:0}], [a + inT, {o}], [b - outT, {o}], [b, {o:0}]];
+const PIECES = [
+  /* 1 SHORE */
+  { src:'clouds1', w:130, x:50, y:22, keys:fade(-1, 5.8, .9), para:2, amb:{x:2, sp:.03} },
+  { src:'sea2',    w:115, x:50, y:56, anchor:'top', keys:fade(-1, 5.9), para:3, amb:{y:.4, sp:.1} },
+  { src:'foam',    w:110, x:50, y:62, anchor:'top', keys:fade(-1, 5.6, .55), para:5, amb:{x:1.5, y:.6, sp:.12} },
+  { src:'shell_big', w:15, x:84, y:84, keys:[...fade(-1, 5.4), [0,{r:-18}], [5.4,{r:-8}]], para:12, amb:{r:2, sp:.1} },
+  { src:'shell3',  w:5,  x:12, y:90, keys:[...fade(-1, 5.4), [0,{r:30}]], para:14 },
+  /* 2 ISLAND */
+  { src:'clouds2', w:120, x:45, y:24, keys:fade(5.2, 9.9, .9), para:2, amb:{x:2.5, sp:.03} },
+  { src:'sea2',    w:115, x:50, y:57, anchor:'top', keys:fade(5.2, 9.9), para:2.5, amb:{y:.4, sp:.1} },
+  { src:'rocks',   w:46,  x:50, y:58.2, anchor:'bottom', keys:[...fade(5.4, 9.8), [5.4,{dy:6, s:.92}], [6.6,{dy:0, s:1}], [9.8,{s:1.08}]], para:1.5 },
+  /* 3 MEMORY */
+  { src:'memory',  w:46,  x:50, y:46, keys:[...fade(9.5, 13.9, .95), [9.5,{s:.86}], [13.9,{s:1.06}]], para:3, amb:{y:.6, s:.01, sp:.1} },
+  { src:'hand_top',    w:30, x:24, y:30, keys:[...fade(10.4, 13.8, .85), [10.4,{dx:-22, r:-8}], [12.4,{dx:4, r:0}], [13.8,{dx:-6}]], para:5, amb:{y:.8, r:1.5, sp:.12} },
+  { src:'hand_bottom', w:32, x:77, y:66, keys:[...fade(10.6, 13.8, .85), [10.6,{dx:22, r:8}], [12.5,{dx:-4, r:0}], [13.8,{dx:6}]], para:6, amb:{y:.8, r:1.5, sp:.1} },
+  /* 4 STORM */
+  { src:'clouds1', w:150, x:50, y:16, keys:[...fade(13.4, 17.6, .38), [13.4,{dx:12}], [17.6,{dx:-12}]], para:2, amb:{x:3, sp:.06} },
+  { src:'rocks',   w:14,  x:20, y:50.4, anchor:'bottom', dark:.6, keys:fade(13.5, 17.6, .9), para:1 },
+  { src:'storm_sea', w:112, x:50, y:50, anchor:'top', keys:fade(13.4, 17.6), para:3, amb:{y:1.6, r:.8, sp:.16} },
+  { src:'foam',    w:120, x:50, y:58, anchor:'top', keys:fade(13.6, 17.4, .8), para:7, amb:{x:3, y:1.2, sp:.2} },
+  /* 5 RAFT */
+  { src:'sea2',    w:125, x:50, y:22, anchor:'top', keys:fade(17.2, 19.8), para:3, amb:{y:.5, sp:.1} },
+  { src:'raft',    w:42,  x:50, y:66, keys:[...fade(17.3, 19.7), [17.3,{dy:30, r:-6}], [18.3,{dy:0, r:-2}], [19.7,{dy:-4, r:3, s:.9}]], para:6, amb:{y:1.2, r:2.5, sp:.22} },
+  /* 6 LEAVING */
+  { src:'clouds2', w:120, x:55, y:22, keys:[...fade(19.4, 23.4, .9), [19.4,{dx:8}], [23.4,{dx:-10}]], para:2, amb:{x:2, sp:.03} },
+  { src:'sea2',    w:115, x:50, y:53, anchor:'top', keys:fade(19.4, 23.4), para:2.5, amb:{y:.4, sp:.1} },
+  { src:'rocks',   w:40,  x:50, y:54.2, anchor:'bottom', keys:[...fade(19.5, 23.2), [19.5,{s:1, dx:0}], [22.8,{s:.22, dx:-32}]], para:1 },
+  { src:'raft',    w:16,  x:54, y:76, keys:[...fade(19.8, 23.3), [19.8,{dy:10}], [20.8,{dy:0}]], para:7, amb:{y:1, r:3, sp:.22} },
+  /* 7 SUN */
+  { src:'sun',     w:30,  x:50, y:30, keys:[...fade(23, 25.5), [23,{s:.5, dy:8}], [25.2,{s:2.3, dy:6}]], para:1, amb:{s:.03, sp:.2} },
+  { src:'sea2',    w:115, x:50, y:56, anchor:'top', keys:fade(23, 25.5), para:2, amb:{y:.4, sp:.1} },
+  { src:'glitter', w:46,  x:50, y:56, anchor:'top', cls:'shimmer', keys:fade(23.2, 25.4, .95), para:3 },
+  { src:'raft',    w:9,   x:50, y:74, keys:fade(23.2, 25.4), para:5, amb:{y:.8, r:2, sp:.22} },
+  /* 8 NIGHT */
+  { src:'stars',   w:100, x:50, y:6, anchor:'top', keys:fade(25.1, 29.4), para:4, amb:{x:.6, sp:.02} },
+  { src:'sea2',    w:115, x:50, y:62, anchor:'top', dark:.45, keys:fade(25.1, 29.4), para:2.5, amb:{y:.4, sp:.1} },
+  { src:'raft',    w:14,  x:46, y:74, dark:.5, keys:fade(25.3, 29.2), para:5, amb:{y:1, r:2.5, sp:.2} },
+  /* 9 LIGHTHOUSE */
+  { src:'stars',   w:100, x:50, y:-30, anchor:'top', keys:fade(29, 31.6, .5), para:4 },
+  { src:'rough_sea', w:112, x:50, y:52, anchor:'top', dark:.6, keys:fade(29, 31.6), para:3, amb:{y:1, sp:.14} },
+  { src:'lighthouse', w:5.5, x:63, y:58, anchor:'bottom', dark:.7, html:'<div class="beam"></div><div class="lamp"></div>',
+    keys:[...fade(29.1, 31.5), [29.1,{dy:6}], [30,{dy:0}]], para:2 },
+  { src:'raft',    w:9,   x:26, y:80, dark:.5, keys:fade(29.2, 31.4), para:6, amb:{y:1, r:2.5, sp:.2} },
+  /* 10 HOME */
+  { src:'clouds1', w:130, x:50, y:18, keys:fade(31.1, 99, .85), para:2, amb:{x:2, sp:.03} },
+  { src:'house',   w:72,  x:50, y:62, id:'house', html:'<div class="winlit click ring" id="winlit"></div>',
+    keys:[...fade(31.2, 99), [31.2,{dy:22}], [32.6,{dy:0}]], para:2 },
+  { src:'cloudbank', w:72, x:50, y:62, keys:[...fade(31.2, 99), [31.2,{dy:22}], [32.6,{dy:0}]], para:2 },
+  { src:'clouds2', w:140, x:50, y:96, keys:[...fade(31.4, 99, .9), [31.4,{dx:-10}], [37,{dx:8}]], para:6, amb:{x:2, sp:.04} },
 ];
 
-/* the words. Each sentence is split into parts that come one after the other. */
 const LINES = [
   [0.0, 1.3, ['Tidemark'], 'title'],
   [0.3, 1.3, ['a story in cyanotype'], 'sub'],
@@ -290,24 +333,24 @@ const LINES = [
   [36.0, 38, ['story and design by Zoe Sung · images used with permission, credits under How it was made'], 'credit'],
 ];
 
-/* background color over the story: [unit, top color, bottom color, strength] */
-const TINT = [
-  [0,    '#d6e6fa', '#b8d0f0', .55],
-  [5,    '#c4daf4', '#9fbde6', .5],
-  [9.6,  '#9fb6dc', '#6e8cc0', .45],
-  [13.4, '#1b2a4f', '#24386a', .7],
-  [17.4, '#8aa7d4', '#6f8fc0', .45],
-  [19.5, '#b4cdee', '#7fa0d0', .45],
-  [23.0, '#ffffff', '#dfe9ff', .45],
-  [25.2, '#071431', '#0e2050', .6],
-  [29.0, '#14244d', '#1d3365', .55],
-  [31.5, '#c9dcf4', '#9cb7e0', .5],
-  [37,   '#d6e6fa', '#a9c4ea', .5],
-];
-const EXPOSURE = [ [23,{o:0}], [24.8,{o:.72}], [25.3,{o:.55}], [26,{o:0}] ];
-const RAIN = [ [13.6,{v:0}], [14.3,{v:1}], [17,{v:1}], [17.5,{v:0}] ];
 
-/* sound mix, 0 to 1 per track */
+/* sky color over the story: [unit, top color, bottom color] */
+const SKY = [
+  [0,    '#cfe0f5', '#8fb0dc'],
+  [5,    '#c4daf4', '#86a8d8'],
+  [9.6,  '#2f4f8c', '#1b3770'],
+  [13.4, '#1b2a4f', '#24386a'],
+  [17.4, '#8aa7d4', '#5f84bd'],
+  [19.5, '#b4cdee', '#7fa0d0'],
+  [23.0, '#f4f7ff', '#cad9f2'],
+  [25.2, '#071431', '#0e2050'],
+  [29.0, '#0d1b3e', '#16295a'],
+  [31.0, '#0d1b3e', '#1a2f62'],
+  [31.3, '#b9cfee', '#8fb0dc'],
+  [37,   '#c9dcf4', '#9cb7e0'],
+];
+const SHADE = [ [23,{o:0}], [24.8,{o:.6}], [25.3,{o:.4}], [26,{o:0}] ];
+const RAIN = [ [13.6,{v:0}], [14.3,{v:1}], [17,{v:1}], [17.5,{v:0}] ];
 const MIX = [
   [0,    {wind:.08, sea:.32, rain:0, hum:0, tone:0, music:.5}],
   [5,    {sea:.28}],
@@ -320,13 +363,15 @@ const MIX = [
   [31.3, {sea:.12, hum:0}], [32.5,{hum:.4, music:.55}], [35.5,{hum:.3}], [37,{hum:.15, sea:0, wind:0, music:.4}],
 ];
 
+
 /* =========================================================
    ENGINE
    ========================================================= */
 const ease = t => t*t*(3-2*t);
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const TAU = Math.PI*2;
-function tracks(keys){ const p = {}; keys.forEach(([u,o]) => { for(const k in o) (p[k] = p[k] || []).push([u, o[k]]); }); return p; }
+function tracks(keys){ const p = {}; keys.forEach(([u,o]) => { for(const k in o) (p[k] = p[k] || []).push([u, o[k]]); });
+  for(const k in p) p[k].sort((a,b) => a[0]-b[0]); return p; }
 function val(list, u, def){
   if(!list) return def;
   if(u <= list[0][0]) return list[0][1];
@@ -335,54 +380,52 @@ function val(list, u, def){
 }
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
 const mixc = (a,b,t) => a.map((v,i) => Math.round(v + (b[i]-v)*t));
-function tintAt(u){
-  let i = 0; while(i < TINT.length-1 && u > TINT[i+1][0]) i++;
-  const A = TINT[i], B = TINT[Math.min(i+1, TINT.length-1)];
+function skyAt(u){
+  let i = 0; while(i < SKY.length-1 && u > SKY[i+1][0]) i++;
+  const A = SKY[i], B = SKY[Math.min(i+1, SKY.length-1)];
   const t = B === A ? 0 : ease(clamp01((u-A[0])/(B[0]-A[0])));
-  return [mixc(hex(A[1]),hex(B[1]),t), mixc(hex(A[2]),hex(B[2]),t), A[3]+(B[3]-A[3])*t];
+  return [mixc(hex(A[1]),hex(B[1]),t), mixc(hex(A[2]),hex(B[2]),t)];
 }
 
-/* build scenes */
-const scenesEl = document.getElementById('scenes');
-SCENES.forEach(s => {
-  const d = document.createElement('div'); d.className = 'scene';
-  d.innerHTML = `<div class="frame"><img class="bg" src="${ART}${s.id}.jpg" alt=""></div>`;
-  scenesEl.appendChild(d); s.node = d; s.frame = d.querySelector('.frame');
+/* build the pieces */
+const layersEl = document.getElementById('layers');
+PIECES.forEach((p, i) => {
+  const d = document.createElement('div'); d.className = 'layer' + (p.cls ? ' '+p.cls : '');
+  d.style.width = p.w + 'vw'; d.style.zIndex = i;
+  d.innerHTML = `<img src="${ART}${p.src}.webp" alt="" decoding="async">` + (p.html || '');
+  if(p.dark) d.querySelector('img').style.filter = `brightness(${p.dark})`;
+  layersEl.appendChild(d);
+  p.node = d; p.t = tracks(p.keys); p.ph = Math.random()*TAU;
+  p.amb = Object.assign({x:0, y:0, r:0, s:0, sp:.2}, p.amb || {});
+  const os = p.keys.filter(k => 'o' in k[1]).map(k => k[0]); p.a = Math.min(...os); p.b = Math.max(...os);
+  p.mid = (Math.max(p.a, 0) + Math.min(p.b, U_END)) / 2;
+  p.ay = p.anchor === 'top' ? '0%' : p.anchor === 'bottom' ? '-100%' : '-50%';
+  p.vis = false;
 });
-const sceneById = id => SCENES.find(s => s.id === id);
 // birds over the island
-(() => { const f = sceneById('island').frame;
-  [[70,16,0],[76,22,-7],[82,13,-14],[66,26,-4]].forEach(([x,y,dl]) => {
+(() => { const host = PIECES.find(p => p.src === 'clouds2').node;
+  [[60,40,0],[68,55,-7],[76,30,-14],[55,62,-4]].forEach(([x,y,dl]) => {
     const b = document.createElement('div'); b.className = 'bird'; b.style.left = x+'%'; b.style.top = y+'%'; b.style.animationDelay = dl+'s';
     b.innerHTML = `<svg viewBox="0 0 20 8"><path d="M0 2 Q5 0 10 6 Q15 0 20 2" fill="none" stroke="#14306a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    b.querySelector('svg').style.animationDelay = (Math.random()*.8)+'s'; f.appendChild(b); });
-})();
-// lighthouse lamp
-(() => { const l = document.createElement('div'); l.className = 'spot lamp'; l.style.left = '53%'; l.style.top = '31%'; l.style.width = '7%';
-  sceneById('lighthouse').frame.appendChild(l); })();
-// twinkling stars at night
-(() => { const f = sceneById('night').frame;
-  for(let i=0;i<14;i++){ const t = document.createElement('div'); t.className = 'twinkle';
-    t.style.left = (5+Math.random()*90)+'%'; t.style.top = (3+Math.random()*50)+'%'; t.style.animationDelay = (Math.random()*3)+'s'; f.appendChild(t); } })();
-// the lit window at home (clickable)
-const winlit = document.createElement('div'); winlit.className = 'winlit click'; sceneById('home').frame.appendChild(winlit);
+    b.querySelector('svg').style.animationDelay = (Math.random()*.8)+'s'; host.appendChild(b); }); })();
+const winlit = document.getElementById('winlit');
 
-/* overlays: shells and the star */
-const overlays = document.getElementById('overlays');
+/* shells for the day count: each a different shell */
 const SHELLS = [];
+const shellFiles = ['shell0','shell5','shell9','shell2','shell11','shell6','shell1','shell8','shell4','shell12','shell7','shell13'];
 for(let i=0;i<12;i++){
   const t = 7.7 + i*.14, swept = i % 2 === 0;
-  const keys = [[t,{o:0,y:-3,x:0,r:-20}], [t+.35,{o:1,y:0,r:(i%3-1)*14}], [9.5,{o:1}], [9.9,{o:0}], [13.6,{o:0}], [14,{o:1}]];
-  if(swept) keys.push([15.5,{o:1,y:0,x:0,r:(i%3-1)*14}], [16.7,{o:0,y:30,x:(Math.sin(i*7.1)*10),r:200}]);
+  const keys = [[t,{o:0,dy:-4,dx:0,r:-30}], [t+.35,{o:1,dy:0,r:(i%3-1)*16}], [9.5,{o:1}], [9.9,{o:0}], [13.6,{o:0}], [14,{o:1}]];
+  if(swept) keys.push([15.5,{o:1,dy:0,dx:0,r:(i%3-1)*16}], [16.7,{o:0,dy:30,dx:(Math.sin(i*7.1)*10),r:200}]);
   else keys.push([17.1,{o:1}], [17.5,{o:0}]);
-  const d = document.createElement('div'); d.className = 'shell'; d.style.left = (13 + i*6.7)+'%'; d.style.top = '13%';
-  d.innerHTML = `<img src="${ART}shell.png" alt="">`;
-  overlays.appendChild(d);
-  SHELLS.push({ node:d, t:tracks(keys), appear:t, ticked:false, day:i+1 });
+  const d = document.createElement('div'); d.className = 'shell';
+  d.innerHTML = `<img src="${ART}${shellFiles[i]}.webp" alt="">`;
+  layersEl.appendChild(d); d.style.zIndex = 500;
+  SHELLS.push({ node:d, t:tracks(keys), appear:t, ticked:false, day:i+1, x:13 + i*6.7, vis:false });
 }
-const star = document.createElement('div'); star.id = 'star';
+const star = document.createElement('div'); star.id = 'star'; star.style.zIndex = 501;
 star.innerHTML = `<svg class="core" viewBox="-50 -50 100 100"><circle r="20" fill="#fff" opacity=".35"/><path d="M0 -48 L6 -6 L48 0 L6 6 L0 48 L-6 6 L-48 0 L-6 -6Z" fill="#fff"/></svg>`;
-overlays.appendChild(star);
+layersEl.appendChild(star);
 const STAR = tracks([[26.6,{o:0}], [27.3,{o:1}], [29,{o:1}], [29.4,{o:0}]]);
 
 /* text */
@@ -396,46 +439,46 @@ LINES.forEach(([a,b,parts,cls]) => {
     const d = document.createElement('div'); d.className = 'line' + (cls ? ' '+cls : '');
     d.innerHTML = words.map(w => `<span class="w">${w}</span>`).join(' ');
     textEl.appendChild(d);
-    CHUNKS.push({ a:a+i*span, b:a+(i+1)*span + (i < n-1 ? -.05 : 0), node:d, words:[...d.querySelectorAll('.w')], cls });
+    CHUNKS.push({ a:a+i*span, b:a+(i+1)*span + (i < n-1 ? -.05 : 0), node:d, words:[...d.querySelectorAll('.w')], cls, vis:false });
   });
 });
 
-const expT = tracks(EXPOSURE), rainT = tracks(RAIN), mixT = tracks(MIX);
-const tint = document.getElementById('tint'), expEl = document.getElementById('exposure');
+const shadeT = tracks(SHADE), rainT = tracks(RAIN), mixT = tracks(MIX);
+const sky = document.getElementById('sky'), shade = document.getElementById('shade');
 const dot = document.querySelector('#depth i'), hint = document.getElementById('hint');
 const grain = document.getElementById('grain'), flash = document.getElementById('flash'), bolt = document.getElementById('bolt');
 document.getElementById('spacer').style.height = (U_END*100 + 100) + 'vh';
 let mx = 0, my = 0, tmx = 0, tmy = 0;
-window.addEventListener('pointermove', e => { tmx = e.clientX/innerWidth - .5; tmy = e.clientY/innerHeight - .5; });
+addEventListener('pointermove', e => { tmx = e.clientX/innerWidth - .5; tmy = e.clientY/innerHeight - .5; });
 
-/* ---------- canvas: rain and floating dust ---------- */
+/* ---------- canvas: rain and floating dust (drawn at screen resolution, no retina) ---------- */
 const fx = document.getElementById('fx'), g = fx.getContext('2d');
-function sizeFx(){ fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+function sizeFx(){ fx.width = innerWidth; fx.height = innerHeight; }
 sizeFx(); addEventListener('resize', sizeFx);
-const drops = Array.from({length:260}, () => ({ x:Math.random(), y:Math.random(), s:.6+Math.random()*.8 }));
-const dust = Array.from({length:60}, () => ({ x:Math.random(), y:Math.random(), r:.6+Math.random()*1.8, p:Math.random()*TAU }));
+const drops = Array.from({length:180}, () => ({ x:Math.random(), y:Math.random(), s:.6+Math.random()*.8 }));
+const dust = Array.from({length:36}, () => ({ x:Math.random(), y:Math.random(), r:.6+Math.random()*1.6, p:Math.random()*TAU }));
+let fxWasEmpty = false;
 function drawFx(rain, time, dt){
-  const W = fx.width, H = fx.height, k = devicePixelRatio;
+  const W = fx.width, H = fx.height;
   g.clearRect(0,0,W,H);
-  g.fillStyle = 'rgba(241,237,226,.35)';
+  g.fillStyle = 'rgba(241,237,226,.5)';
   dust.forEach(d => { d.y -= dt*.006; d.x += Math.sin(time*.3+d.p)*dt*.002; if(d.y < -.02){ d.y = 1.02; d.x = Math.random(); }
-    g.globalAlpha = .25 + .25*Math.sin(time+d.p); g.beginPath(); g.arc(d.x*W, d.y*H, d.r*k, 0, TAU); g.fill(); });
+    g.globalAlpha = .2 + .2*Math.sin(time+d.p); g.beginPath(); g.arc(d.x*W, d.y*H, d.r, 0, TAU); g.fill(); });
   g.globalAlpha = 1;
   if(rain > .01){
-    g.strokeStyle = `rgba(225,235,255,${.5*rain})`; g.lineWidth = 1.2*k; g.beginPath();
+    g.strokeStyle = `rgba(225,235,255,${.5*rain})`; g.lineWidth = 1.2; g.beginPath();
     drops.forEach(d => { d.y += dt*1.6*d.s; d.x -= dt*.25*d.s; if(d.y > 1.05){ d.y = -.05; d.x = Math.random()*1.2; } if(d.x < -.05) d.x += 1.1;
-      g.moveTo(d.x*W, d.y*H); g.lineTo(d.x*W + 8*k*d.s, d.y*H - 30*k*d.s); });
+      g.moveTo(d.x*W, d.y*H); g.lineTo(d.x*W + 8*d.s, d.y*H - 30*d.s); });
     g.stroke();
   }
 }
-/* ---------- lightning ---------- */
 let nextBolt = 0, flashV = 0;
-function strike(time){
+function strike(){
   let x = 30 + Math.random()*50, y = 0, d = `M${x} ${y}`;
-  while(y < 62){ y += 4 + Math.random()*6; x += (Math.random()-.5)*7; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+  while(y < 55){ y += 4 + Math.random()*6; x += (Math.random()-.5)*7; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
   bolt.querySelector('path').setAttribute('d', d);
-  flashV = .6; bolt.style.opacity = 1; setTimeout(() => bolt.style.opacity = 0, 160);
-  setTimeout(() => { flashV = Math.max(flashV, .35); }, 140);
+  flashV = .55; bolt.style.opacity = 1; setTimeout(() => bolt.style.opacity = 0, 160);
+  setTimeout(() => { flashV = Math.max(flashV, .3); }, 140);
   setTimeout(() => sfx.thunder(), 500 + Math.random()*500);
 }
 
@@ -490,13 +533,14 @@ function playMusic(u){
 }
 function mixAudio(u){ if(!ctx) return; for(const k in gains) gains[k].gain.setTargetAtTime(val(mixT[k], u, 0), ctx.currentTime, .15); playMusic(u); }
 
+
 /* ---------- clickables ---------- */
 function floatText(text, x, y){ const f = document.createElement('div'); f.className = 'float'; f.textContent = text;
   f.style.left = x+'px'; f.style.top = y+'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 2700); }
 SHELLS.forEach(s => s.node.addEventListener('click', e => { sfx.chime(); floatText(`day ${s.day}`, e.clientX, e.clientY - 20);
   s.node.classList.add('done'); if(T) T.clicks.push('shell'); }));
 star.addEventListener('click', e => { star.classList.add('done'); sfx.chime(); floatText('the one that doesn’t move', e.clientX, e.clientY + 50); if(T) T.clicks.push('star'); });
-winlit.addEventListener('click', e => { winlit.classList.add('done'); sfx.chime(); if(gains.hum) gains.hum.gain.setTargetAtTime(.6, ctx.currentTime, .4);
+winlit.addEventListener('click', e => { winlit.classList.add('done'); sfx.chime(); if(gains.hum && ctx) gains.hum.gain.setTargetAtTime(.6, ctx.currentTime, .4);
   floatText('the kettle, starting to sing', e.clientX, e.clientY - 30); if(T) T.clicks.push('window'); });
 
 /* =========================================================
@@ -567,7 +611,7 @@ document.getElementById('fb-next').onclick = () => {
   T = null; window.scrollTo(0,0); cur = 0; document.body.classList.remove('started'); document.getElementById('start').classList.remove('gone');
 };
 const proc = document.getElementById('proc');
-document.getElementById('sheet').innerHTML = SCENES.map(s => `<img src="${ART}${s.id}.jpg" alt="${s.id}" loading="lazy">`).join('');
+document.getElementById('sheet').innerHTML = [...new Set(PIECES.map(p => p.src).concat(['shell0','shell5','shell9']))].map(s => `<img src="${ART}${s}.webp" alt="${s}" loading="lazy">`).join('');
 document.getElementById('credits').innerHTML = CREDITS.map(([sc, who]) => `<div><b>${sc}</b> · ${who}</div>`).join('');
 document.getElementById('proc-open').onclick = () => proc.classList.add('show');
 document.getElementById('proc-close').onclick = () => proc.classList.remove('show');
@@ -582,6 +626,7 @@ document.getElementById('res-link').onclick = showResults;
 if(location.hash === '#results') showResults();
 addEventListener('hashchange', () => { if(location.hash === '#results') showResults(); });
 
+
 /* ---------- start ---------- */
 function begin(withSound){
   if(withSound){ try { startAudio(); } catch(e){} }
@@ -594,61 +639,64 @@ document.getElementById('go-sound').onclick = () => begin(true);
 document.getElementById('go-quiet').onclick = () => begin(false);
 
 /* ---------- render loop ---------- */
-let cur = 0, lastT = performance.now();
+let cur = 0, lastT = performance.now(), lastSky = -1, lastGrain = 0;
+function show(n, on){ if(n._v !== on){ n.style.visibility = on ? 'visible' : 'hidden'; n._v = on; } }
 function frame(now){
   const time = now/1000, dt = Math.min(.05, (now - lastT)/1000); lastT = now;
-  const target = Math.min(U_END, window.scrollY / window.innerHeight);
-  cur += (target - cur) * .07; if(Math.abs(target-cur) < .0003) cur = target;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+  let target = Math.min(U_END, (window.scrollY || 0) / vh);
+  if(!isFinite(target)) target = 0;
+  cur += (target - cur) * .08; if(!isFinite(cur) || Math.abs(target-cur) < .0003) cur = target;
   const u = cur; const started = document.body.classList.contains('started');
-  mx += (tmx-mx)*.04; my += (tmy-my)*.04;
+  mx += (tmx-mx)*.05; my += (tmy-my)*.05;
 
-  SCENES.forEach(s => {
-    const o = Math.min(ease(clamp01((u - s.from)/.6)), s.from === 0 ? 1 : 1, ease(clamp01((s.to - u)/.6)));
-    const op = s.from === 0 ? ease(clamp01((s.to - u)/.6)) : o;
-    if(op < .002){ s.node.style.visibility = 'hidden'; return; }
-    s.node.style.visibility = 'visible'; s.node.style.opacity = op;
-    const p = clamp01((u - s.from)/(Math.min(s.to, U_END) - s.from));
-    const sc = 1.08 + p*.1 + Math.sin(time*.25)*.006;
-    const x = s.drift * (p - .5) * 3 - mx*1.6 + Math.sin(time*.13)*.3;
-    const y = -my*1.2 + Math.cos(time*.11)*.25;
-    s.frame.style.transform = `translate(-50%,-50%) translate(${x}vw, ${y}vh) scale(${sc})`;
+  PIECES.forEach(p => {
+    const o = val(p.t.o, u, 0);
+    if(o < .003){ show(p.node, false); return; }
+    show(p.node, true);
+    const a = p.amb, w = time*a.sp*TAU + p.ph, depth = p.para || 2;
+    const x = p.x + (val(p.t.dx, u, 0) + Math.sin(w*.77)*a.x - mx*depth*.35) * 100 / 100;
+    const yv = val(p.t.dy, u, 0) + Math.sin(w)*a.y - (u - p.mid)*depth - my*depth*.25;
+    const r = val(p.t.r, u, 0) + Math.sin(w*.61+1)*a.r;
+    const s = val(p.t.s, u, 1) * (1 + Math.sin(w*.9)*a.s);
+    p.node.style.opacity = o.toFixed(3);
+    p.node.style.transform = `translate(calc(${x}vw - 50%), calc(${p.y}vh + ${p.ay === '0%' ? '0%' : p.ay})) translateY(${yv.toFixed(2)}vh) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
   });
 
-  const [ct, cb, str] = tintAt(u);
-  tint.style.background = `linear-gradient(to bottom, rgb(${ct}), rgb(${cb}))`; tint.style.opacity = str;
-  expEl.style.opacity = val(expT.o, u, 0);
+  if(Math.abs(u - lastSky) > .004){ const [ct, cb] = skyAt(u); sky.style.background = `linear-gradient(to bottom, rgb(${ct}), rgb(${cb}))`; lastSky = u; }
+  shade.style.opacity = val(shadeT.o, u, 0).toFixed(3);
 
   SHELLS.forEach(s => {
     const o = val(s.t.o, u, 0), n = s.node;
-    if(o < .02){ n.style.visibility = 'hidden'; n.classList.remove('click'); return; }
-    n.style.visibility = 'visible'; n.style.opacity = o;
+    if(o < .02){ show(n, false); n.classList.remove('click', 'ring'); return; }
+    show(n, true); n.style.opacity = o.toFixed(3);
     if(o > .9 && !n.classList.contains('click')) n.classList.add('click');
-    n.style.transform = `translate(-50%,-50%) translate(${val(s.t.x,u,0) - mx*1.2}vw, ${val(s.t.y,u,0) + Math.sin(time*.8+s.day)*.3}vh) rotate(${val(s.t.r,u,0) + Math.sin(time*.5+s.day)*3}deg)`;
+    n.style.transform = `translate(calc(${s.x + val(s.t.dx,u,0) - mx*.6}vw - 50%), calc(12vh - 50%)) translateY(${(val(s.t.dy,u,0) + Math.sin(time*.8+s.day)*.3).toFixed(2)}vh) rotate(${(val(s.t.r,u,0) + Math.sin(time*.5+s.day)*3).toFixed(1)}deg)`;
     if(!s.ticked && u > s.appear + .15 && u < s.appear + .8){ s.ticked = true; sfx.tick(); }
     if(u < s.appear) s.ticked = false;
   });
-  const so = val(STAR.o, u, 0); star.style.opacity = so; star.style.pointerEvents = so > .8 ? 'auto' : 'none'; star.classList.toggle('click', so > .8 && !star.classList.contains('done'));
-  winlit.style.pointerEvents = u > 32 ? 'auto' : 'none';
+  const so = val(STAR.o, u, 0); star.style.opacity = so; star.style.pointerEvents = so > .8 ? 'auto' : 'none';
+  star.classList.toggle('click', so > .8); star.classList.toggle('ring', so > .8 && !star.classList.contains('done'));
+  winlit.style.pointerEvents = u > 32.6 ? 'auto' : 'none';
 
   const rain = val(rainT.v, u, 0);
-  if(rain > .6 && started && time > nextBolt){ if(nextBolt) strike(time); nextBolt = time + 2.5 + Math.random()*3.5; }
-  flashV *= .86; flash.style.opacity = flashV;
+  if(rain > .6 && started && time > nextBolt){ if(nextBolt) strike(); nextBolt = time + 2.5 + Math.random()*3.5; }
+  flashV *= .86; flash.style.opacity = flashV < .01 ? 0 : flashV.toFixed(3);
   drawFx(rain, time, dt);
 
   CHUNKS.forEach(c => {
     const n = c.node;
-    if(u <= c.a || u >= c.b){ n.style.visibility = 'hidden'; return; }
-    n.style.visibility = 'visible';
+    if(u <= c.a || u >= c.b){ show(n, false); return; }
+    show(n, true);
     const k = c.words.length, span = Math.min(.55, .2 + k*.018);
     const inP = (u - c.a)/span, out = ease(clamp01((c.b - u)/.3));
     c.words.forEach((w, i) => {
       const wi = ease(clamp01((inP*(k+2) - i)/2)), o = Math.min(wi, out);
-      w.style.opacity = o; w.style.transform = `translateY(${(1-wi)*14}px)`;
-      w.style.filter = wi < 1 ? `blur(${(1-wi)*5}px)` : 'none';
+      w.style.opacity = o.toFixed(3); w.style.transform = wi < 1 ? `translateY(${((1-wi)*14).toFixed(1)}px)` : 'none';
     });
   });
 
-  grain.style.transform = `translate(${(Math.random()*120)|0}px, ${(Math.random()*120)|0}px)`;
+  if(now - lastGrain > 90){ grain.style.transform = `translate(${(Math.random()*120)|0}px, ${(Math.random()*120)|0}px)`; lastGrain = now; }
   dot.style.top = (u/U_END*100) + '%';
   hint.style.opacity = started ? Math.max(0, .8 - u*1.6) * (.6 + .4*Math.sin(time*2)) : 0;
   mixAudio(u);

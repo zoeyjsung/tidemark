@@ -6,7 +6,7 @@ The reader's scroll moves time forward. Each scene is a full-screen cyanotype im
 
 ## Art
 
-Scenes live in `art/` as 16:9 images: shore, island, window, storm, raft, sea, sun, night, lighthouse, home, plus `shell.png`. The current ones are cyanotypes and photographs by other artists, used with permission and regraded to one cyanotype blue. Full credits are in the "How it was made" screen. To use a real print, save a 16:9 scan with the same file name.
+Scenes are built from cut-out pieces in `art/` (.webp): clouds, sea, storm sea, foam, rocks, raft, lighthouse, house, sun, stars, glitter, window, hands and shells. Each piece moves at its own speed as you scroll, like The Boat. The current ones are cyanotypes and photographs by other artists, used with permission and regraded to one cyanotype blue. Full credits are in the "How it was made" screen. To swap a piece, save a new .webp with the same name (transparent background).
 
 ## User testing
 
