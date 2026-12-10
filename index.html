@@ -14,7 +14,7 @@
   Each scene is one full-screen image in art/: shore, island, window, storm, raft,
   sea, sun, night, lighthouse, home (.jpg, 16:9), plus shell.png for the day count.
   To swap in your own prints, save a 16:9 scan with the same name and replace the file.
-  The current images are code-made stand-ins graded to one cyanotype blue.
+  The current images are by other artists, used with permission, regraded to one blue. Credits are in CREDITS below.
 
   USER TESTING
   "Share your thoughts" at the end asks testers six questions. Add #results to the URL
@@ -75,7 +75,7 @@
   #star .core { position:absolute; inset:0; transition:transform .8s, filter .8s; animation:breathe 2.4s ease-in-out infinite; }
   #star.done .core { transform:scale(1.7); filter:drop-shadow(0 0 18px #fff); }
   @keyframes breathe { 50% { transform:scale(1.15); } }
-  .winlit { position:absolute; left:63%; top:57%; width:7.5%; height:12%; transform:translate(-50%,-50%); border-radius:4px;
+  .winlit { position:absolute; left:46.8%; top:65.5%; width:4.5%; height:11%; transform:translate(-50%,-50%); border-radius:4px;
     background:radial-gradient(ellipse, rgba(255,250,235,.55), transparent 70%); mix-blend-mode:screen; transition:opacity 1.2s, transform 1.2s; opacity:.4; }
   .winlit.done { opacity:1; transform:translate(-50%,-50%) scale(1.6); }
   .float { position:fixed; pointer-events:none; font-style:italic; font-size:clamp(18px, 1.6vw, 24px); color:var(--ink);
@@ -141,6 +141,8 @@
   .steps div { border-top:1px solid rgba(241,237,226,.35); padding-top:12px; font-size:17px; line-height:1.45; }
   .steps b { display:block; font-size:19px; margin-bottom:4px; }
   .sheet { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; margin:14px 0 24px; }
+  .credits { font-size:16px; line-height:1.7; opacity:.85; margin:0 0 26px; columns:2 260px; }
+  .credits b { font-weight:500; }
   .sheet img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; border:1px solid rgba(241,237,226,.2); }
 </style>
 </head>
@@ -186,8 +188,9 @@
     <div><b>Rinse and scan</b>Washed until the blue comes in, then scanned one scene at a time.</div>
     <div><b>Build</b>Every scene, line of text and sound is tied to how far you have scrolled.</div>
   </div>
-  <p>The scenes below are stand-ins made in code and graded to one cyanotype blue, so the story can be tested while the prints are being made.</p>
+  <p>The scenes are cyanotypes and photographs by other artists, used with their permission, upscaled and regraded to one cyanotype blue so they read as one story.</p>
   <div class="sheet" id="sheet"></div>
+  <div class="credits" id="credits"></div>
   <div class="row"><button class="btn main" id="proc-close">Back to the story</button></div>
 </div></div>
 
@@ -210,6 +213,21 @@
 
 <script>
 const U_END = 37;
+
+/* image credits, shown under "How it was made". Fill in the names in brackets. */
+const CREDITS = [
+  ['Shore',      '“Being the most beautiful green would mean nothing,” [artist]'],
+  ['Island',     '[artist]'],
+  ['Window',     '[artist]'],
+  ['Storm',      'Kyano Studio, “Vagues 1”'],
+  ['Raft',       '“Pitogo Cliff, Siquijor,” [photographer]'],
+  ['Open sea',   'ML (motherlouisiane)'],
+  ['Sun',        'Kyano Studio, Elements Collection'],
+  ['Night',      '[artist]'],
+  ['Lighthouse', 'Mélanie Colin'],
+  ['Home',       '“Atmospheric Photography,” [artist]'],
+  ['Shells',     '“Shell print,” [artist]'],
+];
 const ART = 'art/';
 
 /* =========================================================
@@ -269,7 +287,7 @@ const LINES = [
   [33.4, 35.3, ['I stood outside for a while before I went in,',
                 'because I wanted to be sure that this time I wasn’t only remembering it.']],
   [35.6, 38, ['Tidemark'], 'title end'],
-  [36.0, 38, ['illustrations by Zoe Sung'], 'credit'],
+  [36.0, 38, ['story and design by Zoe Sung · images used with permission, credits under How it was made'], 'credit'],
 ];
 
 /* background color over the story: [unit, top color, bottom color, strength] */
@@ -340,7 +358,7 @@ const sceneById = id => SCENES.find(s => s.id === id);
     b.querySelector('svg').style.animationDelay = (Math.random()*.8)+'s'; f.appendChild(b); });
 })();
 // lighthouse lamp
-(() => { const l = document.createElement('div'); l.className = 'spot lamp'; l.style.left = '74%'; l.style.top = '34.5%';
+(() => { const l = document.createElement('div'); l.className = 'spot lamp'; l.style.left = '53%'; l.style.top = '31%'; l.style.width = '7%';
   sceneById('lighthouse').frame.appendChild(l); })();
 // twinkling stars at night
 (() => { const f = sceneById('night').frame;
@@ -550,6 +568,7 @@ document.getElementById('fb-next').onclick = () => {
 };
 const proc = document.getElementById('proc');
 document.getElementById('sheet').innerHTML = SCENES.map(s => `<img src="${ART}${s.id}.jpg" alt="${s.id}" loading="lazy">`).join('');
+document.getElementById('credits').innerHTML = CREDITS.map(([sc, who]) => `<div><b>${sc}</b> · ${who}</div>`).join('');
 document.getElementById('proc-open').onclick = () => proc.classList.add('show');
 document.getElementById('proc-close').onclick = () => proc.classList.remove('show');
 const res = document.getElementById('results');
