@@ -164,42 +164,6 @@
 <div id="hint">scroll</div>
 <div id="spacer"></div>
 
-<div id="endbar"><button class="endbtn" id="fb-open">Share your thoughts</button><button class="endbtn" id="proc-open">How it was made</button></div>
-
-<div id="fb" class="panel"><div class="in">
-  <h2>Thank you for reading</h2>
-  <p class="lead">A few quick questions. There are no wrong answers.</p>
-  <div id="fb-form"></div>
-  <div class="row" id="fb-actions"><button class="btn main" id="fb-save">Save answers</button><button class="btn" id="fb-later">Back to the story</button></div>
-  <div id="fb-done">
-    <p>Saved. Thank you.</p>
-    <pre class="sum" id="fb-summary"></pre>
-    <div class="row"><button class="btn" id="fb-copy">Copy results</button><button class="btn main" id="fb-next">Start over for the next person</button></div>
-  </div>
-</div></div>
-
-<div id="proc" class="panel wide"><div class="in">
-  <h2>How it was made</h2>
-  <p class="lead">Tidemark is a story you move through by scrolling. Your scroll is her time passing.</p>
-  <div class="steps">
-    <div><b>Draw</b>Each element is inked on clear film. Ink blocks the sun, so it prints white.</div>
-    <div><b>Coat and expose</b>Paper brushed with cyanotype chemicals, laid under the film in the sun.</div>
-    <div><b>Rinse and scan</b>Washed until the blue comes in, then scanned one scene at a time.</div>
-    <div><b>Build</b>Every scene, line of text and sound is tied to how far you have scrolled.</div>
-  </div>
-  <p>Every scene is built from pieces cut out of cyanotypes and photographs by other artists, used with their permission, then regraded to one cyanotype blue and layered so each piece moves on its own.</p>
-  <div class="sheet" id="sheet"></div>
-  <div class="credits" id="credits"></div>
-  <div class="row"><button class="btn main" id="proc-close">Back to the story</button></div>
-</div></div>
-
-<div id="results" class="panel"><div class="in">
-  <h2>Test results</h2>
-  <p class="lead">Every session saved in this browser.</p>
-  <pre class="sum" id="res-list"></pre>
-  <div class="row"><button class="btn main" id="res-copy">Copy all</button><button class="btn" id="res-clear">Clear all</button><button class="btn" id="res-close">Close</button></div>
-</div></div>
-
 <div id="start">
   <h1>Tidemark</h1>
   <p>Scroll to move through the story. Some things can be touched. Best with headphones.</p>
@@ -207,7 +171,6 @@
     <button id="go-sound">Begin with sound</button>
     <button id="go-quiet" class="quiet">Without sound</button>
   </div>
-  <button id="res-link">results</button>
 </div>
 
 
@@ -330,7 +293,7 @@ const LINES = [
   [33.4, 35.3, ['I stood outside for a while before I went in,',
                 'because I wanted to be sure that this time I wasn’t only remembering it.']],
   [35.6, 38, ['Tidemark'], 'title end'],
-  [36.0, 38, ['story and design by Zoe Sung · images used with permission, credits under How it was made'], 'credit'],
+  [36.0, 38, ['story and design by Zoe Sung'], 'credit'],
 ];
 
 
@@ -543,89 +506,9 @@ star.addEventListener('click', e => { star.classList.add('done'); sfx.chime(); f
 winlit.addEventListener('click', e => { winlit.classList.add('done'); sfx.chime(); if(gains.hum && ctx) gains.hum.gain.setTargetAtTime(.6, ctx.currentTime, .4);
   floatText('the kettle, starting to sing', e.clientX, e.clientY - 30); if(T) T.clicks.push('window'); });
 
-/* =========================================================
-   USER TESTING
-   ========================================================= */
-const TSC = [[0,'Title'],[1.5,'Shore'],[5.4,'Island'],[7.6,'Shells'],[9.6,'Memory'],[13.6,'Storm'],[17.4,'Raft'],[19.5,'Leaving'],[23.1,'Sun'],[25.2,'Night'],[29.1,'Lighthouse'],[31.3,'Home'],[35.4,'End']];
-const sceneAt = u => { let n = TSC[0][1]; for(const [s,name] of TSC) if(u >= s) n = name; return n; };
-const STORE = 'tidemark-tests';
-const loadTests = () => { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch(e){ return []; } };
-const saveTests = a => { try { localStorage.setItem(STORE, JSON.stringify(a)); } catch(e){} };
 let T = null;
-function newTest(sound){ T = { started:Date.now(), sound, dwell:{}, backs:[], clicks:[], maxU:0, goingBack:false, finished:null, last:performance.now(), device: innerWidth < 700 ? 'phone' : 'laptop' }; }
-const endbar = document.getElementById('endbar');
-function trackTest(target){
-  if(!T || T.finished) return;
-  const now = performance.now(), dt = Math.min(1, (now - T.last)/1000); T.last = now;
-  if(document.visibilityState === 'visible'){ const sc = sceneAt(target); T.dwell[sc] = (T.dwell[sc] || 0) + dt; }
-  if(target > T.maxU) T.maxU = target;
-  if(!T.goingBack && target < T.maxU - .4){ T.goingBack = true; T.backs.push(sceneAt(T.maxU)); }
-  if(T.goingBack && target >= T.maxU - .05) T.goingBack = false;
-  if(target >= U_END - .6){ T.finished = Date.now(); setTimeout(() => endbar.classList.add('show'), 2500); }
-}
-const fmt = s => s >= 60 ? `${Math.floor(s/60)}m ${Math.round(s%60)}s` : `${Math.round(s)}s`;
-const QUESTIONS = [
-  ['feel',   'How did the ending make you feel?'],
-  ['scroll', 'Scrolling felt like (1 = reading a page, 5 = living through it)'],
-  ['lost',   'Was there a moment you felt lost or confused? Where?'],
-  ['slow',   'Was there a moment you wanted to slow down or go back?'],
-  ['stuck',  'Which image or moment stayed with you the most?'],
-  ['else',   'Anything else?'],
-];
-function summary(t){
-  const L = [];
-  L.push(`Tester ${t.n}  ·  ${new Date(t.started).toLocaleString()}  ·  ${t.device}  ·  sound ${t.sound ? 'on' : 'off'}`);
-  L.push(`Total time: ${fmt(((t.finished || Date.now()) - t.started)/1000)}`);
-  L.push(`Time per scene: ` + TSC.map(([,n]) => t.dwell[n] ? `${n} ${fmt(t.dwell[n])}` : null).filter(Boolean).join(' · '));
-  L.push(`Scrolled back: ${t.backs.length ? t.backs.length + ' time(s), from ' + t.backs.join(', ') : 'never'}`);
-  L.push(`Clicked: ${t.clicks && t.clicks.length ? t.clicks.join(', ') : 'nothing'}`);
-  if(t.answers) QUESTIONS.forEach(([id,q]) => L.push(`${q}\n  ${t.answers[id] || '(no answer)'}`));
-  return L.join('\n');
-}
-const fb = document.getElementById('fb'), fbForm = document.getElementById('fb-form');
-fbForm.innerHTML = QUESTIONS.map(([id,q]) => id === 'scroll'
-  ? `<label>${q}<div class="scale">${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></label>`
-  : `<label>${q}<textarea data-id="${id}" rows="2"></textarea></label>`).join('');
-fbForm.querySelectorAll('.scale button').forEach(b => b.onclick = () => { fbForm.querySelectorAll('.scale button').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
-document.getElementById('fb-open').onclick = () => fb.classList.add('show');
-document.getElementById('fb-later').onclick = () => fb.classList.remove('show');
-function copyText(text, btn){ const done = ok => { const o = btn.textContent; btn.textContent = ok ? 'Copied' : 'Select and copy below'; setTimeout(() => btn.textContent = o, 1800); };
-  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch(e){ done(false); } }
-document.getElementById('fb-save').onclick = () => {
-  const answers = {}; fbForm.querySelectorAll('textarea').forEach(t => answers[t.dataset.id] = t.value.trim());
-  const on = fbForm.querySelector('.scale .on'); answers.scroll = on ? on.dataset.v : '';
-  const all = loadTests(); const base = T || { started:Date.now(), dwell:{}, backs:[], clicks:[], device:'?' };
-  const rec = Object.assign({}, base, { answers, n: all.length + 1, finished: base.finished || Date.now() });
-  delete rec.last; delete rec.goingBack; all.push(rec); saveTests(all);
-  fbForm.style.display = 'none'; document.getElementById('fb-actions').style.display = 'none';
-  document.getElementById('fb-done').style.display = 'block';
-  document.getElementById('fb-summary').textContent = summary(rec);
-  document.getElementById('fb-copy').onclick = e => copyText(summary(rec), e.target);
-};
-document.getElementById('fb-next').onclick = () => {
-  fbForm.querySelectorAll('textarea').forEach(t => t.value = ''); fbForm.querySelectorAll('.scale button').forEach(x => x.classList.remove('on'));
-  fbForm.style.display = ''; document.getElementById('fb-actions').style.display = ''; document.getElementById('fb-done').style.display = 'none';
-  fb.classList.remove('show'); endbar.classList.remove('show');
-  document.querySelectorAll('.done').forEach(n => n.classList.remove('done'));
-  if(ctx){ try { ctx.close(); } catch(e){} ctx = null; gains = {}; }
-  T = null; window.scrollTo(0,0); cur = 0; document.body.classList.remove('started'); document.getElementById('start').classList.remove('gone');
-};
-const proc = document.getElementById('proc');
-document.getElementById('sheet').innerHTML = [...new Set(PIECES.map(p => p.src).concat(['shell0','shell5','shell9']))].map(s => `<img src="${ART}${s}.webp" alt="${s}" loading="lazy">`).join('');
-document.getElementById('credits').innerHTML = CREDITS.map(([sc, who]) => `<div><b>${sc}</b> · ${who}</div>`).join('');
-document.getElementById('proc-open').onclick = () => proc.classList.add('show');
-document.getElementById('proc-close').onclick = () => proc.classList.remove('show');
-const res = document.getElementById('results');
-function showResults(){ const all = loadTests(); document.getElementById('res-list').textContent = all.length ? all.map(summary).join('\n\n────────\n\n') : 'No sessions saved in this browser yet.'; res.classList.add('show'); }
-document.getElementById('res-copy').onclick = e => copyText(loadTests().map(summary).join('\n\n────────\n\n'), e.target);
-const clr = document.getElementById('res-clear');
-clr.onclick = () => { if(clr.dataset.armed){ saveTests([]); showResults(); clr.textContent = 'Clear all'; delete clr.dataset.armed; }
-  else { clr.dataset.armed = 1; clr.textContent = 'Tap again to delete everything'; setTimeout(() => { clr.textContent = 'Clear all'; delete clr.dataset.armed; }, 3000); } };
-document.getElementById('res-close').onclick = () => res.classList.remove('show');
-document.getElementById('res-link').onclick = showResults;
-if(location.hash === '#results') showResults();
-addEventListener('hashchange', () => { if(location.hash === '#results') showResults(); });
-
+function newTest(){}
+function trackTest(){}
 
 /* ---------- start ---------- */
 function begin(withSound){
